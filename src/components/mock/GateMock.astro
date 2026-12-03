@@ -5,7 +5,7 @@ import Icon from '../Icon.astro';
 ---
 
 <div class="gm" data-mock data-at="600,1700,2500,4300,5000,6400,7400,8200" data-loop="11500" aria-hidden="true">
-  <AppWindow title="Migration planner">
+  <AppWindow title="Migration planner" pointer>
     <div class="card mk-card" data-s="done" data-states="pending,1:wait,5:done">
       <div class="mk-h head">
         <Status />
@@ -27,8 +27,8 @@ import Icon from '../Icon.astro';
       <div class="actions">
         <span class="mk-btn ghost">Reject &amp; retry…</span>
         <span class="mk-spacer"></span>
-        <span class="mk-btn b-edit"><Icon name="edit" size={11} /> Edit</span>
-        <span class="mk-btn primary b-approve">Approve</span>
+        <span class="mk-btn b-edit" data-point="1"><Icon name="edit" size={11} /> Edit</span>
+        <span class="mk-btn primary b-approve" data-point="4">Approve</span>
       </div>
     </div>
 
@@ -45,13 +45,10 @@ import Icon from '../Icon.astro';
         <span class="faint small">Runs in ~/code/api · trusted factories skip this</span>
         <span class="mk-spacer"></span>
         <span class="mk-btn ghost">Skip</span>
-        <span class="mk-btn primary b-run">Run once</span>
+        <span class="mk-btn primary b-run" data-point="6">Run once</span>
       </div>
     </div>
 
-    <svg class="mk-cursor" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 3l14 8-6 1.5L10 19z" fill="currentColor" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round"></path>
-    </svg>
   </AppWindow>
 </div>
 
@@ -97,6 +94,12 @@ import Icon from '../Icon.astro';
 
   .small {
     font-size: var(--mk-tiny);
+  }
+
+  @media (max-width: 40rem) {
+    .head .small {
+      display: none;
+    }
   }
 
   .body {
@@ -160,27 +163,8 @@ import Icon from '../Icon.astro';
     opacity: 0.4;
   }
 
-  /* The pointer, measured from the pane's top-right corner: to Edit (s1), Approve (s3), Run once (s6). */
-  .mk-cursor {
-    right: 0;
-    top: 0;
-    transform: translate(-1rem, 15rem);
-  }
-
-  .gm.is-anim.s1:not(.s8) .mk-cursor {
-    opacity: 1;
-  }
-
-  .gm.is-anim.s1 .mk-cursor {
-    transform: translate(-7.08rem, 9.73rem);
-  }
-
-  .gm.is-anim.s3 .mk-cursor {
-    transform: translate(-3.01rem, 11rem);
-  }
-
-  .gm.is-anim.s6 .mk-cursor {
-    transform: translate(-3.12rem, 19.27rem);
+  .gm.is-anim.s8 .mk-pointer {
+    opacity: 0;
   }
 
   .gm.is-anim.s2:not(.s3) .b-edit,
@@ -190,10 +174,4 @@ import Icon from '../Icon.astro';
     box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
-  /* The pointer's targets are measured for the wide layout; narrower windows wrap and it would miss. */
-  @media (max-width: 56rem) {
-    .gm .mk-cursor {
-      display: none;
-    }
-  }
 </style>

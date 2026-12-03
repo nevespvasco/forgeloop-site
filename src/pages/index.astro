@@ -461,8 +461,8 @@ const shortcuts = [
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: 2.25rem;
-    padding: 0 var(--space-3);
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--bg-elevated);
@@ -474,9 +474,11 @@ const shortcuts = [
       color var(--dur) var(--ease);
   }
 
-  .release-pill:hover {
-    border-color: var(--accent-line);
-    color: var(--text);
+  @media (hover: hover) {
+    .release-pill:hover {
+      border-color: var(--accent-line);
+      color: var(--text);
+    }
   }
 
   .release-pill .mono {
@@ -783,6 +785,12 @@ const shortcuts = [
     font-size: var(--text-base);
   }
 
+  @media (max-width: 40rem) {
+    .privacy-more span {
+      display: none;
+    }
+  }
+
   .privacy-more {
     display: flex;
     flex-wrap: wrap;
@@ -870,7 +878,7 @@ const shortcuts = [
 
     .vars {
       grid-column: span 2;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .var-list {
@@ -880,7 +888,7 @@ const shortcuts = [
     }
 
     .news {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -889,20 +897,11 @@ const shortcuts = [
     .privacy,
     .loop-steps,
     .keys {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .vars {
       grid-column: span 1;
-    }
-
-    /* The diagram keeps a readable size and scrolls inside its frame. */
-    .loop-wrap {
-      overflow-x: auto;
-    }
-
-    .loop-wrap :global(.loop-svg) {
-      min-width: 34rem;
     }
   }
 </style>

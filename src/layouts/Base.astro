@@ -43,7 +43,7 @@ const boot = `
   d.dataset.theme = theme === 'light' ? 'light' : 'dark';
   if (motion === 'paused') d.classList.add('paused');
   if (navigator.webdriver) d.classList.add('still');
-  d.dataset.os = (${detectOs.toString()})(navigator.userAgent);
+  d.dataset.os = (${detectOs.toString()})(navigator.userAgent, navigator.maxTouchPoints || 0);
   setTimeout(function () { if (d.dataset.reveal !== 'ready') d.classList.add('still'); }, 2500);
 })();`;
 ---
@@ -52,7 +52,7 @@ const boot = `
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

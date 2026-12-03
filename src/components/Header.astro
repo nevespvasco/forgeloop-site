@@ -66,6 +66,9 @@ const nav = [
             ))
           }
           <a href={links.github} rel="noopener">GitHub</a>
+          <button type="button" data-motion-toggle aria-pressed="false">
+            <span data-motion-label>Pause animations</span>
+          </button>
         </div>
       </details>
     </div>
@@ -77,9 +80,11 @@ const nav = [
     position: sticky;
     top: 0;
     z-index: 50;
-    height: var(--header-h);
+    height: calc(var(--header-h) + env(safe-area-inset-top));
     border-bottom: 1px solid transparent;
+    background: var(--bg);
     background: color-mix(in srgb, var(--bg) 78%, transparent);
+    padding-top: env(safe-area-inset-top);
     backdrop-filter: saturate(1.4) blur(14px);
     -webkit-backdrop-filter: saturate(1.4) blur(14px);
     transition: border-color var(--dur-slow) var(--ease);
@@ -99,6 +104,7 @@ const nav = [
   .brand {
     display: inline-flex;
     align-items: center;
+    min-height: 2.75rem;
     gap: var(--space-2);
     color: var(--text);
     font-weight: var(--weight-strong);
@@ -134,7 +140,6 @@ const nav = [
       background var(--dur) var(--ease);
   }
 
-  .nav a:hover,
   .nav a[aria-current='page'] {
     color: var(--text);
     background: var(--bg-hover);
@@ -149,6 +154,7 @@ const nav = [
   .icon-btn {
     display: inline-grid;
     place-items: center;
+    flex: none;
     width: 2.75rem;
     height: 2.75rem;
     border: 0;
@@ -166,14 +172,17 @@ const nav = [
     display: none;
   }
 
-  .icon-btn:hover {
-    color: var(--text);
-    background: var(--bg-hover);
+  @media (hover: hover) {
+    .nav a:hover,
+    .icon-btn:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+    }
   }
 
   .cta {
     margin-left: var(--space-2);
-    min-height: 2.25rem;
+    min-height: 2.75rem;
     padding: 0 var(--space-4);
   }
 
@@ -203,13 +212,34 @@ const nav = [
   }
 
   .sheet a {
+    display: flex;
+    align-items: center;
     padding: var(--space-3);
     border-radius: var(--radius);
     color: var(--text);
     text-decoration: none;
   }
 
-  .sheet a:hover {
+  .sheet a,
+  .sheet button {
+    min-height: 2.75rem;
+  }
+
+  .sheet button {
+    display: flex;
+    align-items: center;
+    padding: var(--space-3);
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .sheet a:active,
+  .sheet button:active {
     background: var(--bg-hover);
   }
 
@@ -227,13 +257,21 @@ const nav = [
     }
   }
 
+  /* Phones: the Download button keeps its place as an icon, and Pause moves into the menu. */
   @media (max-width: 26rem) {
     .cta span {
       display: none;
     }
 
     .cta {
-      padding: 0 var(--space-3);
+      width: 2.75rem;
+      min-height: 2.75rem;
+      padding: 0;
+      margin-left: 0;
+    }
+
+    .tools > [data-motion-toggle] {
+      display: none;
     }
   }
 </style>

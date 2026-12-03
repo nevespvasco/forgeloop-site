@@ -59,6 +59,7 @@ const lines = [
 <style>
 
   .branch {
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -69,7 +70,24 @@ const lines = [
   }
 
   .small {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--mk-tiny);
+  }
+
+  .commit span:nth-child(2) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 40rem) {
+    .small {
+      display: none;
+    }
   }
 
   .diff {

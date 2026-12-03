@@ -1,7 +1,8 @@
 // Keeps the version and the download links current between site builds.
 //
 // The build writes the release it saw into <meta name="forgeloop-release">. Here the browser asks GitHub for the
-// latest release (public API, no token, once per session) and, when it is newer, or the build saw none, rewrites:
+// latest release (public API, no token; the answer is kept for 30 minutes across tabs, because GitHub allows an
+// anonymous visitor only 60 calls an hour) and, when it is newer, or the build saw none, rewrites:
 //   [data-live-version-text]       text → the tag (e.g. v0.7.0)
 //   [data-dl="linux.appimage"]     href → that file (keys: linux.appimage, linux.deb, mac.arm.dmg, mac.arm.zip,
 //                                  mac.intel.dmg, mac.intel.zip); [data-dl-size="…same key"] text → its size
@@ -22,7 +23,7 @@ const CACHE_MS = 30 * 60 * 1000;
 
 async function fetchLatest(): Promise<Latest | null> {
   try {
-    const cached = sessionStorage.getItem(CACHE_KEY);
+    const cached = localStorage.getItem(CACHE_KEY);
     if (cached) {
       const { at, data } = JSON.parse(cached) as { at: number; data: Latest };
       if (Date.now() - at < CACHE_MS) return data;
@@ -53,7 +54,7 @@ async function fetchLatest(): Promise<Latest | null> {
       ),
     };
     try {
-      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
     } catch {
       /* ignore */
     }

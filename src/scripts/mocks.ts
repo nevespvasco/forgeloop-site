@@ -12,6 +12,8 @@
 //   data-type-at="2" data-type-ms="1500"                       types the element's text from mark 2
 //   data-count-at="1" data-count-ms="3000" data-to="0.284"     counts up from mark 1
 //     data-from="0" data-decimals="3" data-prefix="$" data-suffix="" data-group="true"
+//   data-point="3" or "1,4"                         a target for the pointer: at that mark the pointer glides to the element's
+//     centre (measured when the mark passes, so any layout works) and taps. Needs <… data-pointer> in the window.
 //   data-s="done" data-states="pending,1:running,3:done"         sets data-s by mark (first value = before any
 //     mark); the markup's own data-s is the finished frame. CSS styles [data-s='running'] and so on.
 //
@@ -43,6 +45,11 @@ interface Stateful {
   list: [number, string][];
 }
 
+interface PointTarget {
+  at: number;
+  el: HTMLElement;
+}
+
 interface Mock {
   el: HTMLElement;
   marks: number[];
@@ -55,6 +62,8 @@ interface Mock {
   states: Stateful[];
   playing: boolean;
   cssOnly: boolean;
+  pointer: HTMLElement | null;
+  points: PointTarget[];
 }
 
 const RESET_MS = 500;
@@ -87,7 +96,7 @@ function setup(el: HTMLElement): Mock {
   const mock: Mock = {
     el,
     marks,
-    loop: num(el.dataset.loop, (marks.at(-1) ?? 0) + 3000),
+    loop: num(el.dataset.loop, (marks[marks.length - 1] ?? 0) + 3000),
     elapsed: 0,
     visible: false,
     step: -1,
@@ -96,7 +105,16 @@ function setup(el: HTMLElement): Mock {
     states: [],
     playing: false,
     cssOnly: el.hasAttribute('data-css-only'),
+    pointer: el.querySelector<HTMLElement>('[data-pointer]'),
+    points: [],
   };
+  el.querySelectorAll<HTMLElement>('[data-point]').forEach((t) => {
+    for (const part of (t.dataset.point ?? '').split(',')) {
+      const at = num(part.trim(), NaN);
+      if (Number.isFinite(at)) mock.points.push({ at, el: t });
+    }
+  });
+  mock.points.sort((a, b) => a.at - b.at);
   el.querySelectorAll<HTMLElement>('[data-states]').forEach((x) => {
     const [initial = '', ...rest] = (x.dataset.states ?? '').split(',').map((p) => p.trim());
     const list = rest.flatMap((p): [number, string][] => {
@@ -137,6 +155,42 @@ function rest(mock: Mock) {
   }
   for (const c of mock.counters) c.el.textContent = format(c, c.to);
   for (const st of mock.states) st.el.dataset.s = st.final;
+  if (mock.pointer) {
+    mock.pointer.classList.remove('tap');
+    mock.pointer.style.transform = '';
+    delete mock.pointer.dataset.ready;
+    delete mock.pointer.dataset.placed;
+  }
+}
+
+/** Glides the pointer to the target of the latest mark passed, and taps when that mark is the one just reached. */
+function movePointer(mock: Mock, step: number) {
+  const { pointer } = mock;
+  if (!pointer) return;
+  let target: PointTarget | undefined;
+  for (const p of mock.points) if (p.at <= step) target = p;
+  const frame = (pointer.offsetParent as HTMLElement | null) ?? mock.el;
+  const w = frame.getBoundingClientRect();
+  const t = target?.el.getBoundingClientRect();
+  if (!target || !t || t.width === 0 || t.height === 0) {
+    pointer.dataset.ready = '0';
+    return;
+  }
+  if (pointer.dataset.placed !== '1') {
+    // First appearance: start from inside the window instead of flying in from its corner.
+    pointer.style.transition = 'none';
+    pointer.style.transform = `translate(${w.width * 0.6}px, ${w.height * 0.75}px)`;
+    void pointer.offsetWidth;
+    pointer.style.transition = '';
+    pointer.dataset.placed = '1';
+  }
+  pointer.dataset.ready = '1';
+  pointer.style.transform = `translate(${t.left - w.left + t.width * 0.62}px, ${t.top - w.top + t.height * 0.55}px)`;
+  if (target.at === step) {
+    pointer.classList.remove('tap');
+    void pointer.offsetWidth;
+    pointer.classList.add('tap');
+  }
 }
 
 function render(mock: Mock) {
@@ -165,6 +219,7 @@ function render(mock: Mock) {
       for (const [m, v] of st.list) if (step >= m) value = v;
       if (st.el.dataset.s !== value) st.el.dataset.s = value;
     }
+    movePointer(mock, step);
     mock.step = step;
   }
 

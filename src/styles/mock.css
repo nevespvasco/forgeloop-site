@@ -10,8 +10,10 @@
   line-height: 1.45;
   letter-spacing: 0;
   color: var(--text);
+  -webkit-user-select: none;
   user-select: none;
   pointer-events: none;
+  -webkit-touch-callout: none;
 }
 
 .mk-window {
@@ -59,8 +61,17 @@
 
 .mk-body {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
+}
+
+.mk-body.has-side {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.mk-main > * {
+  /* grid items default to min-content, which lets one long line push a card past the window */
+  min-width: 0;
 }
 
 .mk-main {
@@ -375,18 +386,63 @@
   animation: mk-blink 900ms steps(1) infinite;
 }
 
-/* The pointer that "clicks" things in a mockup. */
-.mk-cursor {
+/* The pointer that clicks things in a mockup. Placed by scripts/mocks.ts, which measures each target. */
+.mk-pointer {
   position: absolute;
-  width: 1rem;
-  height: 1rem;
-  z-index: 5;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  width: 1.125rem;
+  height: 1.125rem;
   color: var(--text);
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.5));
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45));
   opacity: 0;
+  will-change: transform;
   transition:
-    transform 700ms var(--ease-out),
+    transform 720ms cubic-bezier(0.4, 0, 0.2, 1),
     opacity 250ms var(--ease);
+}
+
+.mk-pointer svg {
+  display: block;
+}
+
+/* The tap ring, centred on the pointer's tip. */
+.mk-pointer::after {
+  content: '';
+  position: absolute;
+  left: 0.2rem;
+  top: 0.1rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.75rem 0 0 -0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.3);
+}
+
+.mk-pointer.tap::after {
+  animation: mk-tap 520ms var(--ease-out) 700ms;
+}
+
+.is-anim .mk-pointer[data-ready='1'] {
+  opacity: 1;
+}
+
+.is-reset .mk-pointer {
+  opacity: 0;
+}
+
+@keyframes mk-tap {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
 }
 
 /* Small screens: drop the sidebar, the window is too narrow for it. */
@@ -395,8 +451,9 @@
     display: none;
   }
 
-  .mk-body {
-    grid-template-columns: 1fr;
+  .mk-body,
+  .mk-body.has-side {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .mk-titlebar .mk-wtitle {

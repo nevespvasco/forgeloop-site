@@ -65,10 +65,13 @@ export function isNewer(a: string, b: string): boolean {
   return false;
 }
 
-/** The desktop system the visitor is on. Phones and Windows get "other": there is no build for them. */
-export function detectOs(userAgent: string): Os {
+/**
+ * The desktop system the visitor is on. Phones, tablets and Windows get "other": there is no build for them.
+ * iPadOS reports a Mac user agent, so a Mac with a touch screen (`maxTouchPoints` > 1) is an iPad.
+ */
+export function detectOs(userAgent: string, maxTouchPoints = 0): Os {
   if (/Android|iPhone|iPad|iPod/i.test(userAgent)) return 'other';
-  if (/Macintosh|Mac OS X/i.test(userAgent)) return 'mac';
+  if (/Macintosh|Mac OS X/i.test(userAgent)) return maxTouchPoints > 1 ? 'other' : 'mac';
   if (/Linux|X11|CrOS/i.test(userAgent)) return 'linux';
   return 'other';
 }

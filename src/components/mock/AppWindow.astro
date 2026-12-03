@@ -14,9 +14,11 @@ interface Props {
   /** Factory list in the sidebar; the first one marked live shows the running dot. */
   factories?: { name: string; on?: boolean; live?: boolean }[];
   class?: string;
+  /** Adds the animated pointer; targets are marked with data-point (see scripts/mocks.ts). */
+  pointer?: boolean;
 }
 
-const { title, sidebar = false, active = 'Factories', factories = [], class: className } = Astro.props;
+const { title, sidebar = false, active = 'Factories', factories = [], class: className, pointer = false } = Astro.props;
 const nav: { label: Nav; icon: Parameters<typeof Icon>[0]['name'] }[] = [
   { label: 'Factories', icon: 'flow' },
   { label: 'Work', icon: 'inbox' },
@@ -31,7 +33,7 @@ const nav: { label: Nav; icon: Parameters<typeof Icon>[0]['name'] }[] = [
     <span class="mk-lights"><i></i><i></i><i></i></span>
     <span class="mk-wtitle">{title} · Forgeloop</span>
   </div>
-  <div class="mk-body">
+  <div class:list={['mk-body', { 'has-side': sidebar }]}>
     {
       sidebar && (
         <div class="mk-side">
@@ -64,4 +66,13 @@ const nav: { label: Nav; icon: Parameters<typeof Icon>[0]['name'] }[] = [
       <slot />
     </div>
   </div>
+  {
+    pointer && (
+      <span class="mk-pointer" data-pointer>
+        <svg viewBox="0 0 24 24" width="18" height="18">
+          <path d="M5 3l14 8-6 1.5L10 19z" fill="currentColor" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round" />
+        </svg>
+      </span>
+    )
+  }
 </div>

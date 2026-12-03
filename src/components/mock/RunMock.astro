@@ -43,6 +43,7 @@ const review = `Looks good: the limiter is covered and 429s carry Retry-After. O
 >
   <AppWindow
     title="Feature builder"
+    pointer
     sidebar
     active="Factories"
     factories={[
@@ -133,12 +134,8 @@ const review = `Looks good: the limiter is covered and 429s carry Retry-After. O
         <span class="gate-text g-done">Approved by you · 3 files applied</span>
         <span class="mk-spacer"></span>
         <span class="mk-btn ghost g-wait">Reject…</span>
-        <span class="mk-btn primary approve g-wait">Approve</span>
+        <span class="mk-btn primary approve g-wait" data-point="5">Approve</span>
       </div>
-      <svg class="mk-cursor" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M5 3l14 8-6 1.5L10 19z" fill="currentColor" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round"
-        ></path>
-      </svg>
     </div>
   </AppWindow>
 </div>
@@ -381,19 +378,8 @@ const review = `Looks good: the limiter is covered and 429s carry Retry-After. O
     background: var(--accent-strong);
   }
 
-  /* The pointer, measured from the output panel's bottom-right corner to the Approve button. */
-  .mk-cursor {
-    right: 0;
-    bottom: 0;
-    transform: translate(0.2rem, 0.6rem);
-  }
-
-  .run.is-anim.s5:not(.s7) .mk-cursor {
-    opacity: 1;
-  }
-
-  .run.is-anim.s6 .mk-cursor {
-    transform: translate(-2.58rem, -1.08rem);
+  .run.is-anim.s7 .mk-pointer {
+    opacity: 0;
   }
 
   @media (max-width: 40rem) {
@@ -415,10 +401,4 @@ const review = `Looks good: the limiter is covered and 429s carry Retry-After. O
     }
   }
 
-  /* The pointer's targets are measured for the wide layout; narrower windows wrap and it would miss. */
-  @media (max-width: 56rem) {
-    .run .mk-cursor {
-      display: none;
-    }
-  }
 </style>

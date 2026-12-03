@@ -54,6 +54,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
@@ -63,6 +64,8 @@ body {
   font-feature-settings: 'cv11', 'ss01', 'ss03';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* hidden first for Safari before 16, which has no clip */
+  overflow-x: hidden;
   overflow-x: clip;
 }
 
@@ -96,11 +99,12 @@ code,
 kbd,
 .mono {
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.95em;
   letter-spacing: 0;
 }
 
 :not(pre) > code {
+  overflow-wrap: anywhere;
   padding: 0.1em 0.35em;
   border-radius: var(--radius-sm);
   background: var(--bg-raised);
@@ -163,12 +167,12 @@ kbd {
   top: var(--space-3);
 }
 
-/* Layout */
+/* Layout. Padding keeps clear of the notch and the home bar edge in landscape on iPhones (viewport-fit=cover). */
 .wrap {
   width: 100%;
   max-width: calc(var(--page-width) + 2 * var(--gutter));
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
 }
 
 .section {
@@ -257,9 +261,11 @@ kbd {
     box-shadow var(--dur-slow) var(--ease-out);
 }
 
-.btn:hover {
-  background: var(--bg-hover);
-  border-color: var(--text-faint);
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--text-faint);
+  }
 }
 
 .btn:active {
@@ -273,10 +279,12 @@ kbd {
   box-shadow: 0 0 0 0 var(--accent-soft);
 }
 
-.btn--primary:hover {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
-  box-shadow: 0 8px 28px -6px var(--accent-line);
+@media (hover: hover) {
+  .btn--primary:hover {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+    box-shadow: 0 8px 28px -6px var(--accent-line);
+  }
 }
 
 .btn--lg {
@@ -290,9 +298,11 @@ kbd {
   border-color: transparent;
 }
 
-.btn--ghost:hover {
-  background: var(--bg-hover);
-  border-color: transparent;
+@media (hover: hover) {
+  .btn--ghost:hover {
+    background: var(--bg-hover);
+    border-color: transparent;
+  }
 }
 
 .btn svg {
@@ -387,6 +397,7 @@ kbd {
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 3.5rem 3.5rem;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
   mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
 }
 
@@ -423,4 +434,36 @@ kbd {
 :root[data-theme-transition] *::before,
 :root[data-theme-transition] *::after {
   transition: none !important;
+}
+
+/* Touch: no tap flash, no double-tap delay, targets of at least 44px (the iOS minimum). */
+a,
+button,
+summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  .btn {
+    min-height: 2.75rem;
+  }
+
+  .site-footer nav a,
+  .privacy-more a,
+  .more a,
+  .note summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+/* Disclosure markers: Safari draws its own triangle on a summary unless it is switched off. */
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
 }

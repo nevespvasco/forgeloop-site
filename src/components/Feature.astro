@@ -102,7 +102,7 @@ const { id, overline, title, points = [], flip = false } = Astro.props;
   .visual::before {
     content: '';
     position: absolute;
-    inset: 10% -6%;
+    inset: 10% 0;
     z-index: -1;
     background: radial-gradient(closest-side, var(--glow), transparent);
     filter: blur(10px);
@@ -110,7 +110,7 @@ const { id, overline, title, points = [], flip = false } = Astro.props;
 
   @media (max-width: 56rem) {
     .feature {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .flip .copy {
