@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Page not found · Forgeloop" description="This page does not exist." noindex>
+  <section class="nf">
+    <div class="forge-bg"></div>
+    <div class="wrap inner">
+      <Logo size={72} live />
+      <p class="code mono">exit code: 404</p>
+      <h1>This step has nothing to run</h1>
+      <p class="lead">The page you asked for is not here. It may have moved, or the link was mistyped.</p>
+      <div class="row">
+        <a class="btn btn--primary" href="/">
+          <Icon name="arrowRightSmall" size={16} /> Back to the start
+        </a>
+        <a class="btn" href="/changelog">Changelog</a>
+        <a class="btn" href="/download">Download</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(5rem, 14vw, 9rem);
+  }
+
+  .inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-5);
+    text-align: center;
+  }
+
+  .code {
+    color: var(--error);
+    font-size: var(--text-sm);
+  }
+
+  h1 {
+    font-size: var(--display-2);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+</style>

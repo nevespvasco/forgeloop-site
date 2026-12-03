@@ -1,0 +1,159 @@
+---
+import AppWindow from './AppWindow.astro';
+import Icon from '../Icon.astro';
+
+const steps = [
+  { name: 'Plan', tokens: 5.4, cost: 0.029 },
+  { name: 'Implement', tokens: 18.2, cost: 0.107 },
+  { name: 'Review ↔ refine', tokens: 11.9, cost: 0.121 },
+  { name: 'Docs', tokens: 1.7, cost: 0.027 },
+];
+---
+
+<div class="bm" data-mock data-at="300,1200,2100,3000,4200,5400" data-loop="10000" aria-hidden="true">
+  <AppWindow title="Budget demo">
+    <div class="mk-h">
+      <span class="mk-h1">Spend</span>
+      <span class="mk-spacer"></span>
+      <span class="chip-cap mk-mono">cap $0.50 / run</span>
+    </div>
+    <div class="table mk-card">
+      {
+        steps.map((s, i) => (
+          <div class="tr">
+            <span class="n">{s.name}</span>
+            <span class="mk-mono faint">
+              <span data-count-at={i + 1} data-count-ms="800" data-to={s.tokens} data-decimals="1" data-suffix="k tok">
+                {s.tokens.toFixed(1)}k tok
+              </span>
+            </span>
+            <span class="mk-mono c">
+              <span data-count-at={i + 1} data-count-ms="800" data-to={s.cost} data-decimals="3" data-prefix="$">
+                ${s.cost.toFixed(3)}
+              </span>
+            </span>
+          </div>
+        ))
+      }
+      <div class="tr total">
+        <span class="n">Run total</span>
+        <span class="mk-mono faint">37.2k tok</span>
+        <span class="mk-mono c">$0.284</span>
+      </div>
+    </div>
+
+    <div class="daily mk-card">
+      <div class="mk-h">
+        <span class="mk-label">Today · all providers</span>
+        <span class="mk-spacer"></span>
+        <span class="mk-mono small">
+          <span data-count-at="1" data-count-ms="4000" data-from="2.9" data-to="4.62" data-decimals="2" data-prefix="$">$4.62</span>
+          <span class="faint"> of $5.00</span>
+        </span>
+      </div>
+      <div class="mk-bar"><i></i></div>
+    </div>
+
+    <div class="warn mk-card" data-s="on" data-states="off,5:on">
+      <Icon name="alert" size={14} class="wi" />
+      <div>
+        <strong>This run may pass today's limit.</strong>
+        <span class="muted"> Estimated $0.42 more. Run anyway, or lower the cap.</span>
+      </div>
+      <span class="mk-btn">Cancel</span>
+      <span class="mk-btn primary go">Run anyway</span>
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+
+  .chip-cap {
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .table {
+    display: grid;
+  }
+
+  .tr {
+    display: grid;
+    grid-template-columns: 1fr auto 4rem;
+    gap: 1rem;
+    padding: 0.35rem 0.7rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .tr:first-child {
+    border-top: 0;
+  }
+
+  .c {
+    text-align: right;
+  }
+
+  .total {
+    background: var(--bg-raised);
+    font-weight: var(--weight-strong);
+  }
+
+  .small {
+    font-size: var(--mk-small);
+  }
+
+  .daily {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .daily .mk-bar i {
+    background: var(--warning);
+    transform: scaleX(0.924);
+  }
+
+  .bm.is-anim:not(.s1) .daily .mk-bar i {
+    transform: scaleX(0.58);
+    transition: none;
+  }
+
+  .bm.is-anim.s1 .daily .mk-bar i {
+    transition: transform 4s var(--ease-out);
+  }
+
+  .warn {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.7rem;
+    border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+    background: color-mix(in srgb, var(--warning-soft) 60%, var(--bg-elevated));
+    transition:
+      opacity 300ms var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .warn > div {
+    flex: 1;
+    font-size: var(--mk-small);
+  }
+
+  .warn :global(.wi) {
+    color: var(--warning);
+    flex: none;
+  }
+
+  .warn[data-s='off'] {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  @media (max-width: 40rem) {
+    .warn .mk-btn:not(.go) {
+      display: none;
+    }
+  }
+</style>

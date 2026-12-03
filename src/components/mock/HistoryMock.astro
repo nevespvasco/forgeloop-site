@@ -1,0 +1,223 @@
+---
+import AppWindow from './AppWindow.astro';
+import Icon from '../Icon.astro';
+
+const events = [
+  { seq: 1, type: 'run.started', detail: 'Feature builder · frozen copy saved' },
+  { seq: 2, type: 'step.prompt', detail: 'Plan · rendered prompt, 4.1k tokens' },
+  { seq: 3, type: 'step.finished', detail: 'Plan · $0.029 · 43 s' },
+  { seq: 4, type: 'gate.approved', detail: 'Implement · approved with an edit' },
+  { seq: 5, type: 'command.ran', detail: 'npm test · exit code 0' },
+  { seq: 6, type: 'artifact.applied', detail: '3 files · router.ts overwritten' },
+  { seq: 7, type: 'run.finished', detail: 'Succeeded · $0.284 · 8 m 21 s' },
+];
+const runs = [
+  { name: 'Feature builder', task: 'Add rate limiting to the public API', cost: '$0.284', on: true },
+  { name: 'Release notes', task: 'Summarise merged pull requests', cost: '$0.013' },
+  { name: 'Bug triage', task: 'Orders endpoint fails with 500', cost: '$0.029' },
+];
+---
+
+<div class="hm" data-mock data-at="300,1500,1800,2100,2400,2700,3000,3300,3600,5600" data-loop="10000" aria-hidden="true">
+  <AppWindow title="History">
+    <div class="cols">
+      <div class="list">
+        <div class="mk-input search">
+          <Icon name="search" size={12} />
+          <span class="q" data-type-at="1" data-type-ms="900">rate limit</span>
+        </div>
+        {
+          runs.map((r) => (
+            <div class:list={['run', { on: r.on }]}>
+              <span class="name">{r.name}</span>
+              <span class="task">
+                {r.on ? (
+                  <>
+                    Add <mark>rate limit</mark>ing to the public API
+                  </>
+                ) : (
+                  r.task
+                )}
+              </span>
+              <span class="faint mk-mono cost">{r.cost}</span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="audit">
+        <div class="mk-h">
+          <span class="tab on">Run</span><span class="tab on2">Audit trail</span>
+          <span class="mk-spacer"></span>
+          <span class="mk-btn rerun"><Icon name="refresh" size={11} /> Re-run</span>
+        </div>
+        <ol class="events">
+          {
+            events.map((e, i) => (
+              <li class="ev" data-s="on" data-states={`off,${i + 3}:on`}>
+                <span class="seq mk-mono">{String(e.seq).padStart(2, '0')}</span>
+                <span class="type mk-mono">{e.type}</span>
+                <span class="detail">{e.detail}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="foot faint">
+          <Icon name="lock" size={11} /> Gap-free sequence · stored before it is shown
+        </div>
+      </div>
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+
+  .cols {
+    display: grid;
+    grid-template-columns: 0.9fr 1.3fr;
+    gap: 0.75rem;
+  }
+
+  .list {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+  }
+
+  .search {
+    margin-bottom: 0.25rem;
+  }
+
+  .run {
+    display: grid;
+    gap: 0.05rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    transition:
+      opacity 400ms var(--ease),
+      background 400ms var(--ease);
+  }
+
+  .run.on {
+    background: var(--bg-active);
+    border-color: var(--border);
+  }
+
+  .hm.is-anim.s2 .run:not(.on) {
+    opacity: 0.35;
+  }
+
+  .name {
+    font-weight: var(--weight-medium);
+  }
+
+  .task {
+    color: var(--text-muted);
+    font-size: var(--mk-small);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  mark {
+    background: var(--highlight);
+    color: inherit;
+    border-radius: 2px;
+  }
+
+  .hm.is-anim:not(.s2) mark {
+    background: transparent;
+  }
+
+  .cost {
+    font-size: var(--mk-tiny);
+  }
+
+  .audit {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 0.1rem 0.4rem;
+    color: var(--text-faint);
+    font-size: var(--mk-small);
+  }
+
+  .tab.on2 {
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .events {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ev {
+    display: grid;
+    grid-template-columns: 1.4rem 6.6rem 1fr;
+    gap: 0.4rem;
+    align-items: baseline;
+    padding: 0.2rem 0.3rem;
+    border-radius: var(--radius-sm);
+    transition:
+      opacity 300ms var(--ease),
+      transform 350ms var(--ease-out);
+  }
+
+  .ev[data-s='off'] {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  .seq {
+    color: var(--text-faint);
+  }
+
+  .type {
+    color: var(--info);
+    white-space: nowrap;
+  }
+
+  .detail {
+    color: var(--text-muted);
+    font-size: var(--mk-small);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--mk-tiny);
+  }
+
+  .hm.is-anim.s10 .rerun {
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-color: var(--accent-line);
+  }
+
+  @media (max-width: 40rem) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+
+    .list {
+      display: none;
+    }
+
+    .audit {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+</style>

@@ -1,0 +1,120 @@
+---
+// One feature: words on one side, the moving picture on the other. The text carries the meaning; the mockup is
+// decorative, so everything a visitor needs is in the copy.
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  overline: string;
+  title: string;
+  points?: string[];
+  flip?: boolean;
+}
+
+const { id, overline, title, points = [], flip = false } = Astro.props;
+---
+
+<article class:list={['feature', { flip }]} id={id} aria-labelledby={`${id}-title`}>
+  <div class="copy" data-reveal>
+    <span class="overline">{overline}</span>
+    <h3 id={`${id}-title`}>{title}</h3>
+    <div class="body"><slot /></div>
+    {
+      points.length > 0 && (
+        <ul class="points">
+          {points.map((p) => (
+            <li>
+              <Icon name="check" size={15} />
+              <span set:html={p} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+  <div class="visual" data-reveal style="--i: 1">
+    <slot name="mock" />
+  </div>
+</article>
+
+<style>
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  .feature + .feature {
+    border-top: 1px dashed var(--border);
+  }
+
+  .flip .copy {
+    order: 2;
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  h3 {
+    font-size: var(--display-3);
+    font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+  }
+
+  .body {
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .points {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .points li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: start;
+    color: var(--text-muted);
+    font-size: var(--text-base);
+  }
+
+  .points li :global(svg) {
+    margin-top: 0.2rem;
+    color: var(--success);
+  }
+
+  .visual {
+    position: relative;
+  }
+
+  .visual::before {
+    content: '';
+    position: absolute;
+    inset: 10% -6%;
+    z-index: -1;
+    background: radial-gradient(closest-side, var(--glow), transparent);
+    filter: blur(10px);
+  }
+
+  @media (max-width: 56rem) {
+    .feature {
+      grid-template-columns: 1fr;
+    }
+
+    .flip .copy {
+      order: 0;
+    }
+  }
+</style>

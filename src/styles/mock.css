@@ -1,0 +1,411 @@
+/*
+ * Primitives for the UI mockups: the app's own look at a smaller scale (the window is a picture of the app,
+ * about 85% of its real size). Prefixed mk- so they never clash with page styles.
+ */
+.mk {
+  --mk-text: 0.75rem;
+  --mk-small: 0.6875rem;
+  --mk-tiny: 0.625rem;
+  font-size: var(--mk-text);
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: var(--text);
+  user-select: none;
+  pointer-events: none;
+}
+
+.mk-window {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.75rem;
+  background: var(--bg);
+  box-shadow:
+    var(--shadow),
+    0 0 0 1px rgb(0 0 0 / 0.04);
+}
+
+.mk-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sunken);
+  color: var(--text-faint);
+  font-size: var(--mk-small);
+}
+
+.mk-titlebar .mk-lights {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.mk-titlebar .mk-lights i {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.mk-titlebar .mk-wtitle {
+  flex: 1;
+  text-align: center;
+  margin-right: 2.5rem;
+}
+
+.mk-body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  min-height: 0;
+}
+
+.mk-main {
+  min-width: 0;
+  padding: 0.875rem 1rem;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  transition: opacity 400ms var(--ease);
+}
+
+[data-mock].is-reset .mk-main {
+  opacity: 0;
+}
+
+/* Sidebar, like the app's. */
+.mk-side {
+  width: 10.5rem;
+  padding: 0.625rem 0.5rem;
+  border-right: 1px solid var(--border);
+  background: var(--bg-elevated);
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  font-size: var(--mk-small);
+}
+
+.mk-side .mk-sbrand {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.375rem 0.5rem;
+  font-weight: var(--weight-strong);
+  font-size: var(--mk-text);
+}
+
+.mk-side .mk-ssearch {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 0.375rem;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--input-bg);
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.mk-side .mk-ssearch kbd {
+  margin-left: auto;
+  height: 1.1rem;
+  min-width: 0;
+  font-size: 0.5625rem;
+}
+
+.mk-side .mk-snav {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+}
+
+.mk-side .mk-snav.on {
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+.mk-side .mk-shead {
+  margin: 0.625rem 0.4rem 0.25rem;
+  color: var(--text-faint);
+  font-size: var(--mk-tiny);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.mk-side .mk-sitem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.2rem 0.4rem;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+
+.mk-side .mk-sitem.on {
+  color: var(--text);
+}
+
+.mk-live {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Shared bits */
+.mk-h {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.mk-h1 {
+  font-size: 0.9375rem;
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-title);
+}
+
+.mk-spacer {
+  flex: 1;
+}
+
+.mk-label {
+  color: var(--text-faint);
+  font-size: var(--mk-tiny);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.mk-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+
+.mk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.5rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: var(--mk-small);
+  white-space: nowrap;
+}
+
+.mk-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: var(--weight-medium);
+}
+
+.mk-btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+
+.mk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.25rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  font-size: var(--mk-small);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  background: var(--bg-active);
+  color: var(--text-muted);
+}
+
+.mk-badge.ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.mk-badge.run {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.mk-badge.wait {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.mk-badge.bad {
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.mk-badge.accent {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.mk-mono {
+  font-family: var(--font-mono);
+  font-size: var(--mk-small);
+}
+
+.mk-input {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--input-bg);
+  color: var(--text);
+}
+
+.mk-bar {
+  height: 0.3rem;
+  border-radius: 999px;
+  background: var(--bg-active);
+  overflow: hidden;
+}
+
+.mk-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+  transform-origin: left center;
+}
+
+/* Status icons: one element per state, the parent's data-s picks which shows. */
+.mk-st {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+}
+
+.mk-st > * {
+  grid-area: 1 / 1;
+  display: none;
+}
+
+[data-s='pending'] .mk-st .i-pending,
+[data-s='running'] .mk-st .i-running,
+[data-s='done'] .mk-st .i-done,
+[data-s='wait'] .mk-st .i-wait,
+[data-s='fail'] .mk-st .i-fail {
+  display: block;
+}
+
+.mk-st .i-pending {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  border: 1.5px dashed var(--border-strong);
+}
+
+.mk-st .i-running {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--info-soft);
+  border-top-color: var(--info);
+  animation: mk-spin 800ms linear infinite;
+}
+
+.mk-st .i-done {
+  color: var(--success);
+}
+
+.mk-st .i-wait {
+  color: var(--warning);
+}
+
+.mk-st .i-fail {
+  color: var(--error);
+}
+
+@keyframes mk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mk-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--accent-line);
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+@keyframes mk-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* A typing caret after text that is being typed. */
+.is-typing::after {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  animation: mk-blink 900ms steps(1) infinite;
+}
+
+/* The pointer that "clicks" things in a mockup. */
+.mk-cursor {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  z-index: 5;
+  color: var(--text);
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.5));
+  opacity: 0;
+  transition:
+    transform 700ms var(--ease-out),
+    opacity 250ms var(--ease);
+}
+
+/* Small screens: drop the sidebar, the window is too narrow for it. */
+@media (max-width: 40rem) {
+  .mk-side {
+    display: none;
+  }
+
+  .mk-body {
+    grid-template-columns: 1fr;
+  }
+
+  .mk-titlebar .mk-wtitle {
+    margin-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-st .i-running {
+    animation: none;
+  }
+}

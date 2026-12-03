@@ -1,0 +1,223 @@
+---
+import AppWindow from './AppWindow.astro';
+import Icon from '../Icon.astro';
+
+const tree = [
+  { d: 0, name: 'src/', dir: true, on: true },
+  { d: 1, name: 'api/router.ts', on: true, match: false },
+  { d: 1, name: 'api/limit.ts', on: true },
+  { d: 1, name: 'api/limit.test.ts', on: true, match: true },
+  { d: 1, name: 'api/router.test.ts', on: true, match: true },
+  { d: 0, name: '.env', ignored: '.env*' },
+  { d: 0, name: 'deploy.pem', ignored: '*.pem' },
+  { d: 0, name: 'node_modules/', dir: true, ignored: 'node_modules/' },
+  { d: 0, name: 'package.json', on: true },
+];
+---
+
+<div class="cm" data-mock data-at="400,1900,2600,3600,5800" data-loop="9500" aria-hidden="true">
+  <AppWindow title="Context">
+    <div class="cols">
+      <div class="left">
+        <div class="mk-input">
+          <Icon name="search" size={12} />
+          <span class="mk-mono" data-type-at="1" data-type-ms="1000">*.test.ts</span>
+          <span class="mk-spacer"></span>
+          <span class="mk-btn ghost tiny"><Icon name="refresh" size={11} /></span>
+        </div>
+        <ul class="tree">
+          {
+            tree.map((f) => (
+              <li
+                class:list={['f', { ign: !!f.ignored, match: f.match, dir: f.dir }]}
+                style={`--d:${f.d}`}
+              >
+                <span class:list={['box', { on: f.on }]}>{f.on && <Icon name="check" size={9} />}</span>
+                <Icon name={f.dir ? 'folder' : 'file'} size={12} class="fi" />
+                <span class="mk-mono nm">{f.name}</span>
+                {f.ignored && <span class="rule mk-mono">{f.ignored}</span>}
+              </li>
+            ))
+          }
+        </ul>
+        <div class="show faint">
+          <Icon name="eyeOff" size={11} /> Ignored entries shown greyed · <u>Stop ignoring</u>
+        </div>
+      </div>
+      <div class="right mk-card">
+        <div class="mk-label">What the model receives</div>
+        <div class="big mk-mono">
+          <span data-count-at="2" data-count-ms="1300" data-from="31.4" data-to="38.2" data-decimals="1" data-suffix="k">38.2k</span>
+          <span class="faint unit">tokens</span>
+        </div>
+        <div class="faint small">
+          <span data-count-at="2" data-count-ms="1300" data-from="12" data-to="14" data-decimals="0">14</span> files · 3 rules
+        </div>
+        <div class="added mk-badge accent" data-s="on" data-states="off,3:on">+ include *.test.ts</div>
+        <div class="alert" data-s="on" data-states="off,4:on">
+          <Icon name="shield" size={13} />
+          <span>Credential files stay out: <code>.env</code>, keys, <code>.npmrc</code></span>
+        </div>
+      </div>
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+
+  .cols {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .left {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+  }
+
+  .tiny {
+    height: 1.2rem;
+    padding: 0 0.25rem;
+  }
+
+  .tree {
+    display: grid;
+    gap: 0.05rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .f {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.3rem 0.15rem calc(0.3rem + var(--d) * 0.9rem);
+    border-radius: var(--radius-sm);
+    transition:
+      opacity 300ms var(--ease),
+      background 300ms var(--ease);
+  }
+
+  .f :global(.fi) {
+    color: var(--text-faint);
+    flex: none;
+  }
+
+  .nm {
+    white-space: nowrap;
+  }
+
+  .box {
+    display: inline-grid;
+    place-items: center;
+    width: 0.75rem;
+    height: 0.75rem;
+    flex: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+  }
+
+  .box.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .ign {
+    opacity: 0.45;
+  }
+
+  .ign .nm {
+    text-decoration: line-through;
+    text-decoration-color: var(--text-faint);
+  }
+
+  .rule {
+    margin-left: auto;
+    padding: 0 0.3rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-active);
+    font-size: var(--mk-tiny);
+  }
+
+  .match {
+    background: var(--accent-soft);
+  }
+
+  /* While searching (s2 on), only the matches stay bright. */
+  .cm.is-anim:not(.s2) .match {
+    background: transparent;
+  }
+
+  .cm.is-anim.s2:not(.s5) .f:not(.match):not(.dir) {
+    opacity: 0.25;
+  }
+
+  .show {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: var(--mk-tiny);
+  }
+
+  .right {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    padding: 0.7rem;
+  }
+
+  .big {
+    font-size: 1.5rem;
+    font-weight: var(--weight-strong);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .unit {
+    font-size: var(--mk-small);
+    font-weight: var(--weight-regular);
+  }
+
+  .small {
+    font-size: var(--mk-small);
+  }
+
+  .added {
+    justify-self: start;
+    transition: opacity 300ms var(--ease);
+  }
+
+  .alert {
+    display: flex;
+    gap: 0.4rem;
+    align-items: flex-start;
+    margin-top: 0.3rem;
+    padding: 0.45rem 0.5rem;
+    border-radius: var(--radius);
+    background: var(--success-soft);
+    color: var(--success);
+    font-size: var(--mk-small);
+    transition:
+      opacity 300ms var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .alert span {
+    color: var(--text);
+  }
+
+  .added[data-s='off'],
+  .alert[data-s='off'] {
+    opacity: 0;
+  }
+
+  @media (max-width: 40rem) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

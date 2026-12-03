@@ -1,0 +1,204 @@
+---
+import AppWindow from './AppWindow.astro';
+import Icon from '../Icon.astro';
+
+const lines = [
+  { t: 'ctx', n: 12, s: "import { auth } from './auth'" },
+  { t: 'add', n: 13, s: "import { limit } from './limit'" },
+  { t: 'ctx', n: 14, s: '' },
+  { t: 'del', n: 15, s: 'router.use(auth)' },
+  { t: 'add', n: 15, s: 'router.use(limit, auth)' },
+  { t: 'add', n: 16, s: "router.get('/health', ok)" },
+];
+---
+
+<div class="gt" data-mock data-at="400,900,1300,1700,2100,2500,3700,4700,6200" data-loop="10500" aria-hidden="true">
+  <AppWindow title="Context · Git">
+    <div class="mk-h">
+      <span class="branch"><Icon name="branch" size={12} /> <span class="mk-mono">feat/rate-limit</span></span>
+      <span class="faint small">worktree · ~/code/api-run-42</span>
+      <span class="mk-spacer"></span>
+      <span class="mk-btn"><Icon name="arrowDown" size={11} /> Pull…</span>
+    </div>
+
+    <div class="diff mk-card">
+      <div class="file">
+        <Icon name="file" size={12} />
+        <span class="mk-mono">src/api/router.ts</span>
+        <span class="mk-spacer"></span>
+        <span class="add-n">+3</span><span class="del-n">−1</span>
+      </div>
+      {
+        lines.map((l, i) => (
+          <div class={`ln ${l.t}`} data-s="on" data-states={`off,${i + 1}:on`}>
+            <span class="num">{l.n}</span>
+            <span class="sign">{l.t === 'add' ? '+' : l.t === 'del' ? '−' : ' '}</span>
+            <span class="code mk-mono">{l.s}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="confirm mk-card" data-s="done" data-states="hidden,7:ask,8:done">
+      <Icon name="alert" size={13} class="warn" />
+      <span class="q">Overwrite <span class="mk-mono">router.ts</span>? You saw the real diff.</span>
+      <span class="ok-text">3 files applied</span>
+      <span class="mk-spacer"></span>
+      <span class="mk-btn primary yes">Overwrite</span>
+    </div>
+
+    <div class="commit" data-s="done" data-states="hidden,8:commit,9:done">
+      <span class="sha mk-mono">a1c9e2f</span>
+      <span>feat(api): rate limit the public routes</span>
+      <span class="mk-spacer"></span>
+      <span class="mk-badge accent pr"><Icon name="git" size={10} /> Draft PR #128</span>
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+
+  .branch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+
+  .small {
+    font-size: var(--mk-tiny);
+  }
+
+  .diff {
+    overflow: hidden;
+    background: var(--code-bg);
+  }
+
+  .file {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+  }
+
+  .add-n {
+    color: var(--success);
+    font-family: var(--font-mono);
+  }
+
+  .del-n {
+    color: var(--error);
+    font-family: var(--font-mono);
+  }
+
+  .ln {
+    display: grid;
+    grid-template-columns: 2rem 1rem 1fr;
+    align-items: center;
+    min-height: 1.35rem;
+    transition:
+      opacity 300ms var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .ln[data-s='off'] {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+
+  .num {
+    padding-right: 0.5rem;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: var(--mk-tiny);
+    text-align: right;
+  }
+
+  .sign {
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+  }
+
+  .add {
+    background: var(--diff-add);
+  }
+
+  .add .sign {
+    color: var(--success);
+  }
+
+  .del {
+    background: var(--diff-del);
+  }
+
+  .del .sign {
+    color: var(--error);
+  }
+
+  .del .code {
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--error) 50%, transparent);
+  }
+
+  .confirm {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.7rem;
+    transition:
+      opacity 300ms var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .confirm :global(.warn) {
+    color: var(--warning);
+  }
+
+  .confirm[data-s='hidden'],
+  .commit[data-s='hidden'] {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .confirm[data-s='ask'] {
+    border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+  }
+
+  .confirm[data-s='done'] :global(.warn) {
+    color: var(--success);
+  }
+
+  .confirm[data-s='done'] .q,
+  .confirm[data-s='done'] .yes,
+  .confirm:not([data-s='done']) .ok-text {
+    display: none;
+  }
+
+  .commit {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.1rem;
+    transition:
+      opacity 300ms var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .sha {
+    color: var(--accent-strong);
+  }
+
+  .commit[data-s='commit'] .pr {
+    opacity: 0;
+  }
+
+  .pr {
+    transition: opacity 400ms var(--ease);
+  }
+</style>

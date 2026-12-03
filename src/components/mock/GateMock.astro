@@ -1,0 +1,199 @@
+---
+import AppWindow from './AppWindow.astro';
+import Status from './Status.astro';
+import Icon from '../Icon.astro';
+---
+
+<div class="gm" data-mock data-at="600,1700,2500,4300,5000,6400,7400,8200" data-loop="11500" aria-hidden="true">
+  <AppWindow title="Migration planner">
+    <div class="card mk-card" data-s="done" data-states="pending,1:wait,5:done">
+      <div class="mk-h head">
+        <Status />
+        <span class="title">Plan</span>
+        <span class="faint small">Gate after the step</span>
+        <span class="mk-spacer"></span>
+        <span class="mk-badge wait w">Awaiting approval</span>
+        <span class="mk-badge ok d">Approved with your edit</span>
+      </div>
+      <div class="body">
+        <p>1. Add a nullable <code>archived_at</code> column</p>
+        <p>2. Backfill from the audit table</p>
+        <p class="edit" data-s="shown" data-states="hidden,2:shown">
+          <span class="who">you</span>
+          <span data-type-at="3" data-type-ms="1500">3. Keep the old endpoint for one release</span>
+        </p>
+        <p class="faint">4. Drop the legacy flag</p>
+      </div>
+      <div class="actions">
+        <span class="mk-btn ghost">Reject &amp; retry…</span>
+        <span class="mk-spacer"></span>
+        <span class="mk-btn b-edit"><Icon name="edit" size={11} /> Edit</span>
+        <span class="mk-btn primary b-approve">Approve</span>
+      </div>
+    </div>
+
+    <div class="card mk-card cmd" data-s="done" data-states="hidden,6:wait,8:done">
+      <div class="mk-h head">
+        <span class="term"><Icon name="terminal" size={13} /></span>
+        <span class="title">Command step wants to run</span>
+        <span class="mk-spacer"></span>
+        <span class="mk-badge wait w">Needs approval</span>
+        <span class="mk-badge ok d">exit code: 0</span>
+      </div>
+      <pre class="line mk-mono">$ npx prisma migrate dev --name archived-at</pre>
+      <div class="actions">
+        <span class="faint small">Runs in ~/code/api · trusted factories skip this</span>
+        <span class="mk-spacer"></span>
+        <span class="mk-btn ghost">Skip</span>
+        <span class="mk-btn primary b-run">Run once</span>
+      </div>
+    </div>
+
+    <svg class="mk-cursor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 3l14 8-6 1.5L10 19z" fill="currentColor" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round"></path>
+    </svg>
+  </AppWindow>
+</div>
+
+<style>
+  .gm :global(.mk-main) {
+    position: relative;
+    min-height: 19rem;
+  }
+
+  .card {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.7rem 0.8rem;
+    transition:
+      opacity 350ms var(--ease),
+      transform 450ms var(--ease-out),
+      border-color var(--dur-slow) var(--ease);
+  }
+
+  .card[data-s='wait'] {
+    border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+  }
+
+  .card[data-s='pending'],
+  .card[data-s='hidden'] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .head .w,
+  .head .d {
+    display: none;
+  }
+
+  [data-s='wait'] > .head .w,
+  [data-s='done'] > .head .d {
+    display: inline-flex;
+  }
+
+  .title {
+    font-weight: var(--weight-strong);
+  }
+
+  .small {
+    font-size: var(--mk-tiny);
+  }
+
+  .body {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: var(--radius);
+    background: var(--code-bg);
+  }
+
+  .body p {
+    margin: 0;
+  }
+
+  .edit {
+    position: relative;
+    margin-inline: -0.35rem !important;
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-sm);
+    background: var(--diff-add);
+    color: var(--text);
+    transition: opacity 300ms var(--ease);
+  }
+
+  .edit[data-s='hidden'] {
+    display: none;
+  }
+
+  .who {
+    float: right;
+    color: var(--success);
+    font-size: var(--mk-tiny);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .term {
+    display: inline-grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    color: var(--text-muted);
+  }
+
+  .line {
+    margin: 0;
+    padding: 0.45rem 0.6rem;
+    border-radius: var(--radius);
+    background: var(--code-bg);
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  [data-s='done'] .actions .mk-btn {
+    opacity: 0.4;
+  }
+
+  /* The pointer, measured from the pane's top-right corner: to Edit (s1), Approve (s3), Run once (s6). */
+  .mk-cursor {
+    right: 0;
+    top: 0;
+    transform: translate(-1rem, 15rem);
+  }
+
+  .gm.is-anim.s1:not(.s8) .mk-cursor {
+    opacity: 1;
+  }
+
+  .gm.is-anim.s1 .mk-cursor {
+    transform: translate(-7.08rem, 9.73rem);
+  }
+
+  .gm.is-anim.s3 .mk-cursor {
+    transform: translate(-3.01rem, 11rem);
+  }
+
+  .gm.is-anim.s6 .mk-cursor {
+    transform: translate(-3.12rem, 19.27rem);
+  }
+
+  .gm.is-anim.s2:not(.s3) .b-edit,
+  .gm.is-anim.s4:not(.s5) .b-approve,
+  .gm.is-anim.s7:not(.s8) .b-run {
+    transform: scale(0.94);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  /* The pointer's targets are measured for the wide layout; narrower windows wrap and it would miss. */
+  @media (max-width: 56rem) {
+    .gm .mk-cursor {
+      display: none;
+    }
+  }
+</style>

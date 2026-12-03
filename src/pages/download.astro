@@ -1,0 +1,325 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import DownloadButton from '../components/DownloadButton.astro';
+import { getLatest } from '../lib/github';
+import { pickDownloads, formatSize, formatDate, type Asset } from '../lib/release';
+import { links } from '../lib/links';
+
+const latest = await getLatest();
+const d = pickDownloads(latest?.assets ?? []);
+
+interface Row {
+  label: string;
+  hint: string;
+  asset?: Asset;
+  key: string;
+}
+
+const linux: Row[] = [
+  { label: 'AppImage', hint: 'Any distribution. chmod +x, then run.', asset: d.linux.appimage, key: 'linux.appimage' },
+  { label: '.deb package', hint: 'Debian, Ubuntu and derivatives.', asset: d.linux.deb, key: 'linux.deb' },
+];
+const mac: Row[] = [
+  { label: 'Apple silicon · .dmg', hint: 'M1 and later.', asset: d.mac.arm?.dmg, key: 'mac.arm.dmg' },
+  { label: 'Apple silicon · .zip', hint: 'Same build, as an archive.', asset: d.mac.arm?.zip, key: 'mac.arm.zip' },
+  { label: 'Intel · .dmg', hint: 'Macs with an Intel processor.', asset: d.mac.intel?.dmg, key: 'mac.intel.dmg' },
+  { label: 'Intel · .zip', hint: 'Same build, as an archive.', asset: d.mac.intel?.zip, key: 'mac.intel.zip' },
+];
+---
+
+<Base
+  title="Download Forgeloop for Linux and macOS"
+  description="Download the latest Forgeloop release for Linux (AppImage, .deb) or macOS (Apple silicon and Intel). Free, open source, local-first."
+>
+  <PageHead overline="Download" title="Get Forgeloop">
+    <p>
+      {
+        latest ? (
+          <>
+            <span class="mono" data-live-version-text>
+              {latest.tag}
+            </span>{' '}
+            · released {formatDate(latest.date)} · free and open source
+          </>
+        ) : (
+          <>Free and open source, for Linux and macOS.</>
+        )
+      }
+    </p>
+  </PageHead>
+
+  <section class="wrap primary" data-reveal>
+    <DownloadButton />
+  </section>
+
+  <section class="wrap systems">
+    <article class="os" id="linux" data-reveal>
+      <header>
+        <span class="os-icon"><Icon name="linux" size={22} /></span>
+        <h2>Linux</h2>
+        <span class="faint">x86_64</span>
+      </header>
+      <ul class="files">
+        {
+          linux.map((r) => (
+            <li>
+              <div>
+                <span class="fname">{r.label}</span>
+                <span class="hint">{r.hint}</span>
+              </div>
+              <a class="btn" href={r.asset?.url ?? links.latest} data-dl={r.key}>
+                <Icon name="download" size={15} />
+                <span data-dl-size={r.key}>{r.asset ? formatSize(r.asset.size) : 'GitHub'}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <details class="note">
+        <summary>
+          <Icon name="info" size={14} /> The AppImage needs FUSE 2
+        </summary>
+        <p>
+          If it stops with <code>error loading libfuse.so.2</code> (recent Ubuntu releases do not ship it), install
+          <code>libfuse2</code> (<code>libfuse2t64</code> on Ubuntu 24.04), use the <code>.deb</code>, or start it with
+          <code>APPIMAGE_EXTRACT_AND_RUN=1</code>, which works without FUSE but unpacks the app on every start.
+        </p>
+      </details>
+    </article>
+
+    <article class="os" id="mac" data-reveal style="--i: 1">
+      <header>
+        <span class="os-icon"><Icon name="apple" size={22} /></span>
+        <h2>macOS</h2>
+        <span class="faint">Apple silicon · Intel</span>
+      </header>
+      <ul class="files">
+        {
+          mac.map((r) => (
+            <li>
+              <div>
+                <span class="fname">{r.label}</span>
+                <span class="hint">{r.hint}</span>
+              </div>
+              <a class="btn" href={r.asset?.url ?? links.latest} data-dl={r.key}>
+                <Icon name="download" size={15} />
+                <span data-dl-size={r.key}>{r.asset ? formatSize(r.asset.size) : 'GitHub'}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <details class="note">
+        <summary>
+          <Icon name="info" size={14} /> First launch of an unsigned build
+        </summary>
+        <p>
+          Builds are unsigned unless the release says otherwise, so Gatekeeper blocks the first launch. Right-click the
+          app and choose <strong>Open</strong> once; after that it opens normally.
+        </p>
+      </details>
+    </article>
+  </section>
+
+  <section class="wrap after">
+    <div class="steps" data-reveal>
+      <h2>After installing</h2>
+      <ol>
+        <li>
+          <strong>Add a provider.</strong> Settings → Providers: paste an API key (it goes to your OS keychain), point it at
+          a CLI you already use, or a local model.
+        </li>
+        <li><strong>Pick a template</strong> or describe a goal, and choose a project folder.</li>
+        <li><strong>Run it</strong> with <kbd>Ctrl/⌘</kbd> <kbd>Enter</kbd>, and approve at the gates.</li>
+      </ol>
+      <p class="more">
+        <a href={links.readmeQuickStart} rel="noopener">Quick start</a> ·
+        <a href={links.readmeGuides} rel="noopener">Guides</a> ·
+        <a href={links.readmeDevelop} rel="noopener">Build from source</a>
+      </p>
+    </div>
+    <div class="other" data-reveal style="--i: 1">
+      <h2>All files and older versions</h2>
+      <p class="muted">Every release, with its notes and files, is on GitHub.</p>
+      <div class="row">
+        <a class="btn" href={latest?.url ?? links.latest} rel="noopener" data-live-release-link>
+          <Icon name="github" size={15} /> This release
+        </a>
+        <a class="btn btn--ghost" href={links.releases} rel="noopener">All releases</a>
+        <a class="btn btn--ghost" href="/changelog">Changelog</a>
+      </div>
+      <p class="faint small">No Windows build yet. Updates are manual: download the new release when it ships.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .primary {
+    display: grid;
+    justify-items: center;
+    padding-bottom: var(--space-10);
+  }
+
+  .primary :global(.dl) {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .systems {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .os {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--bg-elevated);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  .os:target {
+    border-color: var(--accent-line);
+  }
+
+  .os header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .os h2 {
+    font-size: 1.375rem;
+  }
+
+  .os header .faint {
+    margin-left: auto;
+    font-size: var(--text-sm);
+  }
+
+  .os-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+  }
+
+  .files {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .files li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+
+  .files li > div {
+    display: grid;
+  }
+
+  .fname {
+    font-weight: var(--weight-medium);
+  }
+
+  .hint {
+    color: var(--text-faint);
+    font-size: var(--text-sm);
+  }
+
+  .files .btn {
+    flex: none;
+    min-height: 2.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .note {
+    border-radius: var(--radius-lg);
+    background: var(--bg-sunken);
+    padding: var(--space-3) var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .note summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 1.75rem;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .note p {
+    margin-top: var(--space-2);
+  }
+
+  .after {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-8);
+    padding-block: var(--section-y);
+  }
+
+  .after h2 {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-4);
+  }
+
+  .steps ol {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--text-muted);
+  }
+
+  .steps strong {
+    color: var(--text);
+  }
+
+  .more {
+    margin-top: var(--space-5);
+    color: var(--text-faint);
+  }
+
+  .more a,
+  .other a:not(.btn) {
+    color: var(--text-muted);
+    text-underline-offset: 3px;
+  }
+
+  .other .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+  }
+
+  .small {
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 52rem) {
+    .systems,
+    .after {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

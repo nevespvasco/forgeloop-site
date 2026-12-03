@@ -1,0 +1,347 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import { getChangelog, getReleases } from '../lib/github';
+import { renderItem } from '../lib/changelog';
+import { formatDate } from '../lib/release';
+import { links } from '../lib/links';
+
+const { entries, source } = await getChangelog();
+const releases = await getReleases();
+const releaseFor = (version: string) => releases.find((r) => r.tag === `v${version}`);
+
+const kindMeta: Record<string, { icon: IconName; cls: string }> = {
+  Added: { icon: 'plus', cls: 'k-added' },
+  Changed: { icon: 'refresh', cls: 'k-changed' },
+  Fixed: { icon: 'check', cls: 'k-fixed' },
+  Security: { icon: 'shield', cls: 'k-security' },
+  Removed: { icon: 'trash', cls: 'k-removed' },
+  Deprecated: { icon: 'alert', cls: 'k-removed' },
+};
+const meta = (kind: string) => kindMeta[kind] ?? { icon: 'circle' as IconName, cls: '' };
+const anchor = (version: string, unreleased: boolean) => (unreleased ? 'unreleased' : `v${version}`);
+---
+
+<Base
+  title="Changelog · Forgeloop"
+  description="Every Forgeloop release, newest first: what was added, changed, fixed and hardened. Read from the app's own CHANGELOG.md."
+>
+  <PageHead overline="Changelog" title="What changed">
+    <p>
+      Every release, newest first, read straight from the app’s
+      <a href={links.changelog} rel="noopener">CHANGELOG.md</a>.
+    </p>
+  </PageHead>
+
+  <div class="wrap">
+    {
+      source === 'none' ? (
+        <p class="empty">
+          The release notes could not be loaded when this page was built. Read them on{' '}
+          <a href={links.releases} rel="noopener">GitHub Releases</a>.
+        </p>
+      ) : (
+        <div class="layout">
+          <nav class="toc" aria-label="Versions">
+            <span class="overline">Versions</span>
+            <ol>
+              {entries.map((e) => (
+                <li>
+                  <a href={`#${anchor(e.version, e.unreleased)}`}>
+                    <span class="mono">{e.unreleased ? 'Next' : `v${e.version}`}</span>
+                    {e.date && <span class="faint">{e.date}</span>}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <ol class="timeline">
+            {entries.map((e, i) => {
+              const release = e.unreleased ? undefined : releaseFor(e.version);
+              const ref = e.unreleased ? null : `v${e.version}`;
+              return (
+                <li class:list={['entry', { latest: i === 0 && !e.unreleased, next: e.unreleased }]} id={anchor(e.version, e.unreleased)} data-reveal>
+                  <span class="node" aria-hidden="true" />
+                  <header>
+                    <h2>
+                      <a href={`#${anchor(e.version, e.unreleased)}`}>{e.unreleased ? 'Coming next' : `v${e.version}`}</a>
+                    </h2>
+                    {i === 0 && !e.unreleased && <span class="chip chip--accent">Latest</span>}
+                    {e.unreleased && <span class="chip">Unreleased</span>}
+                    {e.date && <time datetime={e.date}>{formatDate(e.date)}</time>}
+                    {e.note && <span class="chip">{e.note}</span>}
+                    {release && (
+                      <a class="files" href={release.url} rel="noopener">
+                        <Icon name="download" size={14} /> Files
+                      </a>
+                    )}
+                  </header>
+                  {e.intro && <p class="intro">{e.intro}</p>}
+                  {e.groups.map((g) => (
+                    <section class={`group ${meta(g.kind).cls}`}>
+                      <h3>
+                        <Icon name={meta(g.kind).icon} size={13} />
+                        {g.kind}
+                        <span class="count">{g.items.length}</span>
+                      </h3>
+                      <ul class="prose">
+                        {g.items.map((item) => (
+                          <li set:html={renderItem(item, ref)} />
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )
+    }
+    <p class="foot faint">
+      {source === 'releases' ? 'Built from the GitHub release notes. ' : 'Read from CHANGELOG.md on the app’s main branch when this site was built. '}
+      <a href={links.releases} rel="noopener">All releases on GitHub</a>.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: clamp(1.5rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .toc ol {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc a {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+
+  .toc .faint {
+    font-size: var(--text-xs);
+  }
+
+  .timeline {
+    position: relative;
+    margin: 0;
+    padding: 0 0 0 var(--space-8);
+    list-style: none;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.4rem;
+    top: 0.6rem;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(var(--accent-line), var(--border) 12rem, var(--border));
+  }
+
+  .entry {
+    position: relative;
+    display: grid;
+    gap: var(--space-5);
+    padding-bottom: var(--space-10);
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+
+  .node {
+    position: absolute;
+    left: calc(-1 * var(--space-8) + 0.1rem);
+    top: 0.55rem;
+    width: 0.65rem;
+    height: 0.65rem;
+    transform: rotate(45deg);
+    border-radius: 2px;
+    background: var(--bg);
+    border: 1.5px solid var(--border-strong);
+  }
+
+  .latest .node {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .next .node {
+    border-style: dashed;
+  }
+
+  .entry header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .entry h2 {
+    font-family: var(--font-mono);
+    font-size: 1.625rem;
+    letter-spacing: -0.02em;
+  }
+
+  .entry h2 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .entry h2 a:hover {
+    color: var(--accent-strong);
+  }
+
+  time {
+    color: var(--text-faint);
+    font-size: var(--text-sm);
+  }
+
+  .files {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-left: auto;
+    min-height: 2rem;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .files:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .intro {
+    color: var(--text-muted);
+  }
+
+  .group {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--bg-elevated);
+    --k: var(--text-muted);
+    --k-soft: var(--bg-active);
+  }
+
+  .group h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--k);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .count {
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--k-soft);
+  }
+
+  .k-added {
+    --k: var(--success);
+    --k-soft: var(--success-soft);
+  }
+
+  .k-changed {
+    --k: var(--info);
+    --k-soft: var(--info-soft);
+  }
+
+  .k-fixed {
+    --k: var(--warning);
+    --k-soft: var(--warning-soft);
+  }
+
+  .k-security {
+    --k: var(--accent-strong);
+    --k-soft: var(--accent-soft);
+  }
+
+  .k-removed {
+    --k: var(--error);
+    --k-soft: var(--error-soft);
+  }
+
+  .group .prose {
+    gap: var(--space-3);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .group .prose li::marker {
+    color: var(--k);
+  }
+
+  .empty {
+    padding-block: var(--space-10);
+    color: var(--text-muted);
+  }
+
+  .empty a,
+  .foot a {
+    color: var(--text);
+    text-underline-offset: 3px;
+  }
+
+  .foot {
+    padding-block: var(--space-8) var(--section-y);
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 52rem) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .toc {
+      display: none;
+    }
+
+    .timeline {
+      padding-left: var(--space-6);
+    }
+
+    .node {
+      left: calc(-1 * var(--space-6) + 0.1rem);
+    }
+  }
+</style>

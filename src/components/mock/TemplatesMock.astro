@@ -1,0 +1,155 @@
+---
+import AppWindow from './AppWindow.astro';
+import Icon, { type IconName } from '../Icon.astro';
+
+const templates: { name: string; icon: IconName }[] = [
+  { name: 'Feature', icon: 'sparkles' },
+  { name: 'Refactor', icon: 'layers' },
+  { name: 'Debug', icon: 'alert' },
+  { name: 'Code review', icon: 'eye' },
+  { name: 'Tests', icon: 'checkCircle' },
+  { name: 'Docs', icon: 'file' },
+  { name: 'PR description', icon: 'git' },
+  { name: 'Test and fix loop', icon: 'loop' },
+  { name: 'Parallel review', icon: 'fork' },
+];
+const proposed: { name: string; kind: string; icon: IconName }[] = [
+  { name: 'Plan the settings change', kind: 'Planner', icon: 'list' },
+  { name: 'Implement the toggle', kind: 'Generate', icon: 'sparkles' },
+  { name: 'npm test', kind: 'Command', icon: 'terminal' },
+  { name: 'Review ↔ refine', kind: 'Loop', icon: 'loop' },
+  { name: 'Approve before applying', kind: 'Gate', icon: 'diamond' },
+];
+---
+
+<div class="tm" data-mock data-at="500,2400,3400,3800,4200,4600,5000" data-loop="10000" aria-hidden="true">
+  <AppWindow title="Templates">
+    <div class="grid">
+      {
+        templates.map((t) => (
+          <div class="t mk-card">
+            <Icon name={t.icon} size={12} />
+            <span>{t.name}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="goal mk-card">
+      <div class="mk-label">Describe a goal</div>
+      <div class="mk-input">
+        <Icon name="sparkles" size={12} class="spark" />
+        <span data-type-at="1" data-type-ms="1700">Add a dark mode switch to the settings page</span>
+      </div>
+      <div class="thinking faint" data-s="off" data-states="off,2:on,3:off">
+        <i class="mk-st"><i class="i-running" style="display:block"></i></i> Proposing steps…
+      </div>
+      <ol class="steps">
+        {
+          proposed.map((p, i) => (
+            <li class="st" data-s="on" data-states={`off,${i + 3}:on`}>
+              <span class="n mk-mono">{i + 1}</span>
+              <Icon name={p.icon} size={12} />
+              <span class="nm">{p.name}</span>
+              <span class="k">{p.kind}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+  .tm :global(.mk-main) {
+    min-height: 19rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .t {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.5rem;
+    color: var(--text-muted);
+    font-size: var(--mk-small);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .goal {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.7rem;
+    border-color: var(--accent-line);
+  }
+
+  .goal :global(.spark) {
+    color: var(--accent);
+  }
+
+  .thinking {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--mk-small);
+  }
+
+  .thinking[data-s='off'] {
+    display: none;
+  }
+
+  .steps {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .st {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.45rem;
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    transition:
+      opacity 300ms var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .st[data-s='off'] {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .n {
+    color: var(--text-faint);
+  }
+
+  .nm {
+    flex: 1;
+  }
+
+  .k {
+    color: var(--text-faint);
+    font-size: var(--mk-tiny);
+  }
+
+  @media (max-width: 40rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .t:nth-child(n + 7) {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,239 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { links } from '../lib/links';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { href: '/#features', label: 'Features', match: null },
+  { href: '/changelog', label: 'Changelog', match: '/changelog' },
+  { href: '/download', label: 'Download', match: '/download' },
+];
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Forgeloop home">
+      <Logo size={28} />
+      <span>Forgeloop</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={path === item.match ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={links.github} rel="noopener" class="gh">
+            <Icon name="github" size={16} />
+            <span>GitHub</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="tools">
+      <button type="button" class="icon-btn" data-motion-toggle aria-pressed="false" title="Pause animations">
+        <Icon name="pause" size={16} class="when-playing" />
+        <Icon name="play" size={16} class="when-paused" />
+        <span class="sr-only" data-motion-label>Pause animations</span>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle title="Switch theme">
+        <Icon name="sun" size={16} class="when-dark" />
+        <Icon name="moon" size={16} class="when-light" />
+        <span class="sr-only" data-theme-label>Switch to light theme</span>
+      </button>
+      <a class="btn btn--primary cta" href="/download">
+        <Icon name="download" size={16} />
+        <span>Download</span>
+      </a>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Menu">
+          <Icon name="menu" size={18} />
+        </summary>
+        <div class="sheet">
+          {
+            nav.map((item) => (
+              <a href={item.href} aria-current={path === item.match ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+          <a href={links.github} rel="noopener">GitHub</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    border-bottom: 1px solid transparent;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    transition: border-color var(--dur-slow) var(--ease);
+  }
+
+  :global(html.scrolled) .site-header {
+    border-bottom-color: var(--border);
+  }
+
+  .bar {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text);
+    font-weight: var(--weight-strong);
+    font-size: 1.0625rem;
+    letter-spacing: var(--tracking-title);
+    text-decoration: none;
+  }
+
+  .nav {
+    flex: 1;
+  }
+
+  .nav ul {
+    display: flex;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.5rem;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: var(--text-base);
+    text-decoration: none;
+    transition:
+      color var(--dur) var(--ease),
+      background var(--dur) var(--ease);
+  }
+
+  .nav a:hover,
+  .nav a[aria-current='page'] {
+    color: var(--text);
+    background: var(--bg-hover);
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    list-style: none;
+    transition:
+      color var(--dur) var(--ease),
+      background var(--dur) var(--ease);
+  }
+
+  .icon-btn::-webkit-details-marker {
+    display: none;
+  }
+
+  .icon-btn:hover {
+    color: var(--text);
+    background: var(--bg-hover);
+  }
+
+  .cta {
+    margin-left: var(--space-2);
+    min-height: 2.25rem;
+    padding: 0 var(--space-4);
+  }
+
+  :global(html[data-theme='light'] .when-dark),
+  :global(html[data-theme='dark'] .when-light),
+  :global(html.paused .when-playing),
+  :global(html:not(.paused) .when-paused) {
+    display: none;
+  }
+
+  .menu {
+    display: none;
+    position: relative;
+  }
+
+  .sheet {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--space-2));
+    display: grid;
+    min-width: 12rem;
+    padding: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow);
+  }
+
+  .sheet a {
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .sheet a:hover {
+    background: var(--bg-hover);
+  }
+
+  @media (max-width: 52rem) {
+    .nav {
+      display: none;
+    }
+
+    .tools {
+      margin-left: auto;
+    }
+
+    .menu {
+      display: block;
+    }
+  }
+
+  @media (max-width: 26rem) {
+    .cta span {
+      display: none;
+    }
+
+    .cta {
+      padding: 0 var(--space-3);
+    }
+  }
+</style>

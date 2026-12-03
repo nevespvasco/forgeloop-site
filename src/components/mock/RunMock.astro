@@ -1,0 +1,424 @@
+---
+import AppWindow from './AppWindow.astro';
+import Status from './Status.astro';
+import Icon, { type IconName } from '../Icon.astro';
+
+interface Stage {
+  name: string;
+  kind: string;
+  model: string;
+  states: string;
+  icon?: IconName;
+}
+
+const stages: Stage[] = [
+  { name: 'Plan', kind: 'Planner', model: 'strong', states: 'pending,1:running,2:done' },
+  { name: 'Implement', kind: 'Generate', model: 'balanced', states: 'pending,2:running,3:done' },
+  { name: 'Test', kind: 'Command', model: 'npm test', states: 'pending,3:running,4:done', icon: 'terminal' },
+  { name: 'Review ↔ refine', kind: 'Loop', model: 'strong', states: 'pending,4:running,5:done', icon: 'loop' },
+  { name: 'Approve', kind: 'Gate', model: 'you', states: 'pending,5:wait,7:done', icon: 'diamond' },
+];
+
+const plan = `1. Add a token-bucket limiter in src/api/limit.ts
+2. Wire it into the router before auth
+3. Answer 429 with a Retry-After header`;
+const impl = `+ export const LIMIT = { rate: 20, burst: 40 }
++ export function limit(key: string) {
++   const bucket = buckets.get(key) ?? fill(key)
++   if (bucket.tokens < 1) throw tooMany(bucket)`;
+const test = `$ npm test
+ ✓ limit.test.ts (6)
+ ✓ router.test.ts (14)
+ Tests  20 passed
+exit code: 0`;
+const review = `Looks good: the limiter is covered and 429s carry Retry-After. One nit: export LIMIT so the docs step can cite it.`;
+---
+
+<div
+  class="run"
+  data-mock
+  data-at="300,2400,5600,7200,9200,10600,11300"
+  data-loop="15500"
+  aria-hidden="true"
+>
+  <AppWindow
+    title="Feature builder"
+    sidebar
+    active="Factories"
+    factories={[
+      { name: 'Feature builder', on: true, live: true },
+      { name: 'Pull request reviewer' },
+      { name: 'Test and fix loop' },
+      { name: 'Release notes' },
+      { name: 'Bug triage' },
+    ]}
+  >
+    <div class="mk-h">
+      <span class="mk-h1">Feature builder</span>
+      <span class="badge-slot" data-s="done" data-states="run,5:wait,7:done">
+        <span class="mk-badge run b-run"><Icon name="play" size={10} /> Running</span>
+        <span class="mk-badge wait b-wait"><Icon name="clock" size={10} /> Awaiting approval</span>
+        <span class="mk-badge ok b-done"><Icon name="check" size={10} /> Succeeded</span>
+      </span>
+      <span class="mk-spacer"></span>
+      <span class="mk-btn hide-sm"><Icon name="refresh" size={11} /> Re-run</span>
+      <span class="mk-btn hide-sm"><Icon name="send" size={11} /> Send to…</span>
+    </div>
+
+    <div class="task mk-input">
+      <Icon name="sparkles" size={12} />
+      <span>Add rate limiting to the public API</span>
+    </div>
+
+    <div class="meta">
+      <div>
+        <div class="mk-label">Duration</div>
+        <div class="mk-mono val">
+          <span data-count-at="1" data-count-ms="10800" data-to="8.3" data-decimals="1" data-suffix=" min">8.3 min</span>
+        </div>
+      </div>
+      <div>
+        <div class="mk-label">Tokens</div>
+        <div class="mk-mono val">
+          <span data-count-at="1" data-count-ms="10500" data-to="37.2" data-decimals="1" data-suffix="k">37.2k</span>
+        </div>
+      </div>
+      <div>
+        <div class="mk-label">Cost</div>
+        <div class="mk-mono val">
+          <span data-count-at="1" data-count-ms="10500" data-to="0.284" data-decimals="3" data-prefix="$">$0.284</span>
+        </div>
+      </div>
+      <div class="budget">
+        <div class="mk-label">Budget <span class="faint">of $1.00</span></div>
+        <div class="mk-bar"><i></i></div>
+      </div>
+    </div>
+
+    <ol class="stages">
+      {
+        stages.map((s) => (
+          <li class="stage" data-s="done" data-states={s.states}>
+            <Status />
+            <div class="stage-text">
+              <span class="stage-name">{s.name}</span>
+              <span class="stage-kind">
+                {s.icon && <Icon name={s.icon} size={10} />}
+                {s.kind}
+              </span>
+              <span class="stage-model mk-mono">{s.model}</span>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="output mk-card" data-s="review" data-states="idle,1:plan,2:impl,3:test,4:review">
+      <div class="out-bar">
+        <span class="mk-label">Output</span>
+        <span class="out-step faint">
+          <span class="o-plan">Plan</span><span class="o-impl">Implement</span><span class="o-test">Test</span><span
+            class="o-review">Review · iteration 2</span
+          >
+        </span>
+      </div>
+      <pre class="out out-plan"><span data-type-at="1" data-type-ms="1500">{plan}</span></pre>
+      <pre class="out out-impl mk-mono diff"><span data-type-at="2" data-type-ms="2600">{impl}</span></pre>
+      <pre class="out out-test mk-mono"><span data-type-at="3" data-type-ms="1200">{test}</span></pre>
+      <p class="out out-review"><span data-type-at="4" data-type-ms="1700">{review}</span></p>
+
+      <div class="gate" data-s="done" data-states="hidden,5:wait,7:done">
+        <Icon name="diamond" size={12} class="gate-icon" />
+        <span class="gate-text g-wait">Apply 3 files to the project?</span>
+        <span class="gate-text g-done">Approved by you · 3 files applied</span>
+        <span class="mk-spacer"></span>
+        <span class="mk-btn ghost g-wait">Reject…</span>
+        <span class="mk-btn primary approve g-wait">Approve</span>
+      </div>
+      <svg class="mk-cursor" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 3l14 8-6 1.5L10 19z" fill="currentColor" stroke="var(--bg)" stroke-width="1.5" stroke-linejoin="round"
+        ></path>
+      </svg>
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+  .run {
+    position: relative;
+  }
+
+  .badge-slot > span {
+    display: none;
+  }
+
+  .badge-slot[data-s='run'] .b-run,
+  .badge-slot[data-s='wait'] .b-wait,
+  .badge-slot[data-s='done'] .b-done {
+    display: inline-flex;
+  }
+
+  .task {
+    color: var(--text-muted);
+  }
+
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(3, auto) 1fr;
+    gap: 1.25rem;
+    align-items: end;
+  }
+
+  .val {
+    font-size: var(--mk-text);
+    color: var(--text);
+  }
+
+  .budget {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 5rem;
+  }
+
+  .budget .mk-bar i {
+    transform: scaleX(0.284);
+  }
+
+  .run.is-anim:not(.s1) .budget .mk-bar i {
+    transform: scaleX(0);
+    transition: none;
+  }
+
+  .run.is-anim.s1 .budget .mk-bar i {
+    transition: transform 10.5s cubic-bezier(0.3, 0.2, 0.2, 1);
+  }
+
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stage {
+    display: flex;
+    gap: 0.4rem;
+    align-items: flex-start;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+    transition:
+      border-color var(--dur-slow) var(--ease),
+      background var(--dur-slow) var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .stage .mk-st {
+    margin-top: 0.1rem;
+  }
+
+  .stage[data-s='running'] {
+    border-color: color-mix(in srgb, var(--info) 45%, var(--border));
+    background: color-mix(in srgb, var(--info-soft) 50%, var(--bg-elevated));
+    transform: translateY(-2px);
+  }
+
+  .stage[data-s='wait'] {
+    border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+    background: color-mix(in srgb, var(--warning-soft) 60%, var(--bg-elevated));
+    transform: translateY(-2px);
+  }
+
+  .stage[data-s='done'] {
+    border-color: color-mix(in srgb, var(--success) 30%, var(--border));
+  }
+
+  .stage[data-s='pending'] .stage-text {
+    opacity: 0.55;
+  }
+
+  .stage-text {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .stage-name {
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stage-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    color: var(--text-faint);
+    font-size: var(--mk-tiny);
+  }
+
+  .stage-model {
+    color: var(--text-muted);
+    font-size: var(--mk-tiny);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .output {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    min-height: 10.5rem;
+    background: var(--code-bg);
+  }
+
+  .out-bar {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+
+  .out-step {
+    font-size: var(--mk-tiny);
+  }
+
+  .out-step > span,
+  .out {
+    display: none;
+  }
+
+  .output[data-s='plan'] .o-plan,
+  .output[data-s='impl'] .o-impl,
+  .output[data-s='test'] .o-test,
+  .output[data-s='review'] .o-review {
+    display: inline;
+  }
+
+  .output[data-s='plan'] .out-plan,
+  .output[data-s='impl'] .out-impl,
+  .output[data-s='test'] .out-test,
+  .output[data-s='review'] .out-review {
+    display: block;
+  }
+
+  pre.out {
+    margin: 0;
+    white-space: pre-wrap;
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  pre.mk-mono {
+    font-family: var(--font-mono);
+  }
+
+  .diff span {
+    color: var(--success);
+  }
+
+  .out-test {
+    color: var(--text-muted);
+  }
+
+  .out-review {
+    margin: 0;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .gate {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    transition:
+      opacity 300ms var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .gate[data-s='hidden'] {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .gate[data-s='wait'] {
+    border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+  }
+
+  .gate :global(.gate-icon) {
+    color: var(--warning);
+  }
+
+  .gate[data-s='done'] :global(.gate-icon) {
+    color: var(--success);
+  }
+
+  .gate-text {
+    font-weight: var(--weight-medium);
+  }
+
+  .gate[data-s='done'] .g-wait,
+  .gate:not([data-s='done']) .g-done {
+    display: none;
+  }
+
+  .gate[data-s='wait'] .approve {
+    animation: mk-pulse 1.6s var(--ease) infinite;
+  }
+
+  .run.is-anim.s6:not(.s7) .approve {
+    transform: scale(0.95);
+    background: var(--accent-strong);
+  }
+
+  /* The pointer, measured from the output panel's bottom-right corner to the Approve button. */
+  .mk-cursor {
+    right: 0;
+    bottom: 0;
+    transform: translate(0.2rem, 0.6rem);
+  }
+
+  .run.is-anim.s5:not(.s7) .mk-cursor {
+    opacity: 1;
+  }
+
+  .run.is-anim.s6 .mk-cursor {
+    transform: translate(-2.58rem, -1.08rem);
+  }
+
+  @media (max-width: 40rem) {
+    .stages {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stage:nth-child(n + 4) {
+      display: none;
+    }
+
+    .meta {
+      grid-template-columns: repeat(3, auto);
+    }
+
+    .budget,
+    .hide-sm {
+      display: none;
+    }
+  }
+
+  /* The pointer's targets are measured for the wide layout; narrower windows wrap and it would miss. */
+  @media (max-width: 56rem) {
+    .run .mk-cursor {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,189 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning once released.
+
+## [Unreleased]
+
+## [0.6.0] - 2026-12-03
+
+### Added
+- **A factory can open a pull request.** The new **Pull request** step commits what the run changed, pushes the branch and
+  opens a draft pull request on GitHub. It always shows the repository, branch, files, title and description first and
+  asks, even when the factory trusts commands; if a file changes after you approve, it stops and writes nothing. The title
+  and description come from templates (the default description is the previous step's output) or from a model step, so a
+  skill can bring its own template. It needs the GitHub integration and the *Pull requests: write* permission comments
+  already use ([ADR-0033](docs/adr/0033-opening-a-pull-request-from-a-run.md)).
+- **A run can work on its own branch or in its own git worktree.** *Context → Where a run works* makes a new branch, or a
+  new worktree in a folder you choose, before the first step, so your own checkout is never touched. A re-run makes a new
+  one; a resume reuses the old one. The worktree folder is not exported with the factory.
+- **The files a factory never sends to the model are now visible and editable.** Settings → Context holds the app-wide
+  ignore list (add, remove, reset to the built-in one), and each factory's Context tab shows it as chips you can switch
+  off for that factory ([ADR-0030](docs/adr/0030-context-ignore-defaults.md)). Entries accept `*`, `**`, `?`, a trailing
+  `/` for folders and a leading `!` for an exception.
+- **Project files can be refreshed and searched.** The Context tab has a search box that finds files and folders by name,
+  path or glob (`*.ts`) across the whole folder, not just the first four levels, with the same include checkboxes; a glob
+  can be added as an include pattern. A refresh button re-reads the tree, the inspector and git status, and they also refresh
+  when you come back to the window. Files and folders the context ignores can be shown greyed with the rule that ignores
+  them and a **Stop ignoring** action.
+- **Pull a branch from the Git panel.** **Pull…** on the Context tab lists the remote branches (from local refs), can refresh
+  them from the remote on request, and fast-forwards the current branch to the one you pick, such as `origin/develop`. It
+  never merges, rebases or discards anything: it refuses a detached HEAD, tracked local changes and a folder a run is using,
+  and stops with nothing changed when the branches have diverged. Only https and ssh remotes are used, no git hook runs,
+  and nothing happens unless you press the button ([ADR-0032](docs/adr/0032-pulling-from-a-git-remote.md)).
+
+### Changed
+- **CLI providers can edit the project on runs you start.** The Claude, Codex and Gemini CLI presets now let the tool edit
+  files in the project folder when a person started the run and the factory has a folder; scheduled and CI runs, and runs
+  without a folder, still only propose files to apply. The run marks such steps "Edits files"
+  ([ADR-0031](docs/adr/0031-cli-providers-may-edit-the-project.md)).
+
+### Security
+- **Credential files are ignored by default**: `.env` and `.env.*` (not `.env.example`), `.npmrc`, `.netrc`, `*.pem`,
+  `*.key`, `*.p12`, `*.pfx` and SSH private keys no longer reach a prompt through a broad include pattern. Switching one
+  off shows a warning, the context inspector alerts when an included file looks like a credential, and imported
+  workflows, project flow files and templates can never switch these off.
+
+## [0.5.0] - 2026-12-03
+
+### Added
+- **Settings → Providers lists the providers you have added.** The list (and the default-provider select) starts with the
+  Claude API and Claude CLI; **Add provider** offers the shipped ones you have not added yet (Codex CLI, Gemini CLI,
+  OpenAI API, a local model), then custom API and CLI entries. A shipped provider you remove goes back to that menu
+  ([ADR-0029](docs/adr/0029-recommended-models-across-provider-families.md)).
+- **Apply recommended picks the best-fitting model per step kind across all your ready providers** (the tier is read
+  from the model name, ties go to your default provider), instead of always choosing the Claude CLI. The Codex CLI,
+  Gemini CLI and OpenAI presets ship current model lists with one id per tier.
+- Long helper text on the Skills, Models, General, Providers, Integrations and factory screens is now one line plus an
+  accessible info tooltip.
+
+### Changed
+- **Faster start and a smaller package.** The window no longer waits for the whole run history to be read: each run
+  keeps a small `summary.json` (older runs are indexed once and backfilled), and recovery of interrupted runs runs while
+  the window loads. The renderer and the main process are minified, Zod is no longer loaded by the renderer, only the
+  English Chromium locale is shipped, and the dev-only mock API and its browser build are left out of the package. The
+  app archive shrinks from about 8.4 MB to 1 MB.
+- **Much less work while streaming.** Streamed tokens are merged before they cross to the UI, long outputs are parsed
+  incrementally, pages that only list runs no longer re-render for every token, and blocks of a long answer that are
+  scrolled out of view skip layout (`content-visibility`). Streaming 600 KB through the run page, the renderer used
+  about 3.1 s of CPU before and about 1.3 s now (scripting down 79%, layout and style down 54%), the end-of-run
+  heap went from 28 MB to 20 MB, and the 110-130 ms long task is gone.
+- Settings, providers, finished-run spend and executable lookups are cached instead of being read again on every call;
+  one model step keeps at most 2,000,000 characters of output; the spellchecker is off, so Linux no longer downloads
+  dictionaries. Adding an event to an older run no longer reads its whole audit trail.
+- `npm run bench:startup` and `npm run bench:streaming` measure launch time (with a seeded run history) and renderer
+  load while a long answer streams.
+- The README now says that the AppImage needs FUSE 2 (`libfuse2`) on distributions that do not ship it, and how to run
+  it without.
+
+## [0.4.0] - 2026-12-03
+
+### Changed
+- **The app is now called Forgeloop** ([ADR-0026](docs/adr/0026-renaming-the-app-to-forgeloop.md)). Existing installs
+  carry over on their own: on the first start, the data folder (`AI Factory`) is copied to `Forgeloop`. Factories, run
+  history, settings, window position and theme come along, and saved API keys and tokens keep decrypting. The old folder
+  is left untouched; delete it once you are happy. On macOS the system may ask once whether Forgeloop may use the
+  *AI Factory Safe Storage* keychain item: choose *Always Allow*.
+- Workflow exports and `.factory/flows/*.flow.json` are written as `"format": "forgeloop.workflow"`. Files with the old
+  `ai-factory.workflow` tag still import. Older versions cannot import the new tag.
+- The generated part of a pull request description is marked `<!-- forgeloop:begin/end -->`. Descriptions with the old
+  `ai-factory` markers are still recognised, and the next update rewrites them.
+- Packages are named `Forgeloop-<version>-…`, the Linux executable and desktop entry are `forgeloop`, and the app id is
+  `dev.forgeloop.app`. Remove the old AppImage, `.deb` (`ai-factory`) or `AI Factory.app` once the new one runs.
+
+### Added
+- **Model strategy** ([#47](https://github.com/nevespvasco/forgeloop/issues/47), [ADR-0025](docs/adr/0025-model-strategy-per-step-kind.md)):
+  a provider and model per step kind, app-wide (Settings → Models) and per factory (Design tab → Model strategy:
+  *Single model* or *By step kind*). **Apply recommended…** suggests a strong model to plan and review, a balanced one to
+  generate, refine and test and a fast one for docs, from the providers you have enabled, and applies it only after you
+  confirm. The Design tab shows which provider · model every step will use and why; runs freeze the mapping and record
+  the provider, model and reason per step.
+- **Daily limits per provider and in tokens, with a forecast** ([#50](https://github.com/nevespvasco/forgeloop/issues/50),
+  [ADR-0028](docs/adr/0028-daily-limits-per-provider-and-forecast.md)): cap a day (from local midnight) in USD and/or in
+  tokens, for all providers together (Settings → General → Daily limits) or for one provider (its editor). Tokens count
+  whether or not a provider is priced, so a CLI on a subscription can be held to a daily allowance. Settings show
+  today's use against each limit. A new run is refused when a limit it would use is already reached; a provider's limit
+  only blocks runs that call that provider, and a run in progress is never stopped. Before you press Run, the Run tab
+  estimates the next run from the factory's recent runs: it asks to confirm when a typical run would pass a limit, and
+  notes when only the costliest recent run would.
+- **Custom templates** ([#55](https://github.com/nevespvasco/forgeloop/pull/55),
+  [ADR-0027](docs/adr/0027-custom-templates-from-factories.md)): **Save as template…** in a factory's actions menu adds
+  it under **Your templates** on the Templates page, where its name, description and group can be edited or it can be
+  deleted. A template keeps the steps, prompts and context settings, never the project folder, command trust, schedule,
+  budget or pin, so a factory made from it always starts untrusted and unscheduled. Step provider and model choices are
+  kept, and cleared when that provider no longer exists.
+- **Stage strip on the run view**: a card per top-level step above the step list, with status, duration, a short detail
+  (exit code, loop iteration, parallel width, skip reason) and the model it used. A step that has not started shows the
+  model that would be picked now, marked *expected*. Clicking a card opens that step in the list.
+- **Choose the project folder first** ([#46](https://github.com/nevespvasco/forgeloop/issues/46),
+  [ADR-0024](docs/adr/0024-project-folder-first.md)): a new factory asks for its project folder up front, and Run warns
+  when a step needs one that is not set.
+
+### Fixed
+- The template check no longer flags previous-round outputs used inside loops
+  ([#45](https://github.com/nevespvasco/forgeloop/issues/45)).
+
+## [0.3.0] - 2026-12-03
+
+### Added
+- **GitHub and Notion integrations** (opt-in, off by default; [ADR-0016](docs/adr/0016-github-and-notion-integrations.md)):
+  a *Work* page with an inbox (review requests, assigned issues, your pull requests, mentions, a Notion board) and a
+  runs board; read an issue, pull request (comments, checks, diff) or Notion page; start a factory from it with the new
+  `{{item}}` variable; send a result back as a GitHub comment, a new Notion page or appended text after previewing the
+  exact content. GitHub Enterprise hosts, fine-grained tokens or the `gh` login, classic-token warnings.
+- Templates *Review a pull request* and *Work on an issue*.
+- Idempotent run start (`requestId`) and a daily spend ceiling ([ADR-0017](docs/adr/0017-run-start-guards-idempotency-and-daily-budget.md)).
+- Workflows as files in the project: `.factory/flows/*.flow.json` ([ADR-0018](docs/adr/0018-workflows-as-files-in-the-project.md)).
+- Setup checklist rows for the integrations; `Ctrl/⌘+6` opens Work; audit event `integration.published`.
+- Gap analysis against a larger design: [docs/roadmap-gaps.md](docs/roadmap-gaps.md).
+- Skills: steps can inline a skill (a folder with `SKILL.md`, optional text references) into their system prompt.
+  Discovery in `.factory/skills`, `.claude/skills` and `.agents/skills`, plus your own `~/.claude/skills` (off by default)
+  and skills imported from GitHub, pinned to a commit. A skill is used only after you trust its exact content (sha256),
+  scripts are never read or run, and a `skill.used` audit event is recorded. See ADR-0020.
+- Settings → Skills, a skill picker on steps and factories, and "Use a security skill if one is available" on the Code
+  review and Parallel review templates.
+- **Pull request checks** (opt-in, off by default; [ADR-0022](docs/adr/0022-following-pull-request-checks-and-proposing-fixes.md)):
+  follow a pull request and see its check runs, polled only while the app is open with conditional requests (ETag), back-off
+  and a cap of 20 followed pull requests. `integrations.getPrStatus`, `ciWatches`, `watchPr`, `updateWatch`, `unwatchPr`,
+  `refreshWatch`, `fixNow`; `WorkItemDetail.pr` gains optional `headSha` and `checks`.
+- **Proposed fixes for failing checks** (a second switch, plus one per pull request): at most one run per head commit
+  (`requestId = ci-fix:<repo>#<n>:<sha>`), bounded attempts per pull request, counted against the daily budget, failure
+  logs capped and scrubbed and passed as data; the run stops at an approval gate. New template *Fix failing CI*, run
+  trigger `ci`.
+- **Push after confirmation** (`integrations.pushFix`, event `git.pushed`): never forces, pushes only the pull request's
+  branch to the remote that points at its repository, refuses repositories whose own config would run a program
+  ([ADR-0021](docs/adr/0021-pushing-a-fix-to-the-pull-request-branch.md)).
+- **PR description sync**: the AI-written part of a description lives between `<!-- ai-factory:begin sha=… -->` and
+  `<!-- ai-factory:end -->`, is marked out of date when new commits land, and is updated through a new publish target
+  (`github-pr-description`) with the usual preview and digest; human text is never changed
+  ([ADR-0023](docs/adr/0023-the-ai-section-of-a-pull-request-description.md)). New template *Refresh the PR description*.
+- Extra token permissions for these features: Checks (read), Actions (read), Pull requests (write); documented in the README.
+
+### Changed
+- Renderer redesign finished, with animated theme switches.
+- The "no other network calls" rule now reads: model endpoints you configure plus the GitHub / Notion hosts you switch on; the only background polling is for pull requests you follow, while the app is open.
+- `settings.set` rejects (instead of throwing synchronously) when integration settings are invalid.
+
+## [0.2.0] - 2026-12-03
+
+### Added
+- Cost tracking: per-provider price lists, estimated cost per step and run, factory budgets (max cost / tokens).
+- Command steps (run tests and linters) with mandatory approval unless the factory is trusted; env allow-list.
+- Conditional steps (`when`), parallel step groups, reject-with-feedback retries, resume from the failed step.
+- Git integration: status, real diffs before overwriting, branch creation, committing applied files, `{{diff}}`.
+- Full-text search across run history, scheduled runs (while the app is open), setup checklist, read-only flow graph.
+- Templates: test-and-fix loop, parallel review; code review now uses `{{diff}}`.
+- Agent instructions (`AGENTS.md`), glossary (`CONTEXT.md`), architecture decision records (`docs/adr`), security policy.
+
+### Changed
+- Sidebar auto-collapses at narrow widths; tooltips no longer clip.
+- Linux launcher entry sets `StartupWMClass` / `desktopName`.
+
+### Fixed
+- Dev-only hot reload duplicating stores so run events stopped updating.
+
+## [0.1.0] - 2026-12-03 (internal, never published)
+
+Initial implementation: Electron + React app, Claude API / OpenAI-compatible / CLI providers, multi-step factories
+with gates and loops, project context, memory, artifacts, run history and audit trail, export/import, templates,
+settings, command palette, Linux AppImage/deb packaging, CI and release workflows.

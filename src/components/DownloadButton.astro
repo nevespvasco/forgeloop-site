@@ -1,0 +1,131 @@
+---
+// The main download call to action. All three variants are in the page; the visitor's system (set before first
+// paint on <html data-os>) decides which one shows. Without JS the generic button to /download shows.
+import Icon from './Icon.astro';
+import { getLatest } from '../lib/github';
+import { pickDownloads, formatSize } from '../lib/release';
+import { links } from '../lib/links';
+
+interface Props {
+  size?: 'md' | 'lg';
+  /** Show the secondary "other formats" line under the button. */
+  alternates?: boolean;
+}
+
+const { size = 'lg', alternates = true } = Astro.props;
+const latest = await getLatest();
+const d = pickDownloads(latest?.assets ?? []);
+const appimage = d.linux.appimage;
+const macArm = d.mac.arm?.dmg;
+const macIntel = d.mac.intel?.dmg;
+const cls = `btn btn--primary${size === 'lg' ? ' btn--lg' : ''}`;
+---
+
+<div class="dl">
+  <div class="variant v-linux">
+    <a class={cls} href={appimage?.url ?? links.latest} data-dl="linux.appimage">
+      <Icon name="download" size={18} />
+      <span>Download for Linux</span>
+    </a>
+    {
+      alternates && (
+        <p class="alt">
+          AppImage{appimage && <> · <span data-dl-size="linux.appimage">{formatSize(appimage.size)}</span></>}
+          {' · '}
+          <a href={d.linux.deb?.url ?? links.latest} data-dl="linux.deb">.deb package</a>
+          {' · '}
+          <a href="/download">macOS</a>
+        </p>
+      )
+    }
+  </div>
+
+  <div class="variant v-mac">
+    <a class={cls} href={macArm?.url ?? links.latest} data-dl="mac.arm.dmg" data-mac-primary>
+      <Icon name="download" size={18} />
+      <span>Download for macOS</span>
+    </a>
+    {
+      alternates && (
+        <p class="alt">
+          <span data-mac-chip-label>Apple silicon</span>
+          {macArm && <span data-mac-size> · <span data-dl-size="mac.arm.dmg">{formatSize(macArm.size)}</span></span>}
+          {' · '}
+          <a href={macIntel?.url ?? links.latest} data-dl="mac.intel.dmg" data-mac-alt>
+            Intel Mac
+          </a>
+          {' · '}
+          <a href="/download">Linux</a>
+        </p>
+      )
+    }
+  </div>
+
+  <div class="variant v-other">
+    <a class={cls} href="/download">
+      <Icon name="download" size={18} />
+      <span>Download</span>
+    </a>
+    {alternates && <p class="alt">For Linux and macOS. Free and open source.</p>}
+  </div>
+</div>
+
+<script>
+  // Chromium on an Intel Mac can say so; then the Intel build becomes the main button.
+  type UAData = { getHighEntropyValues?: (h: string[]) => Promise<{ architecture?: string }> };
+  const uad = (navigator as Navigator & { userAgentData?: UAData }).userAgentData;
+  if (document.documentElement.dataset.os === 'mac' && uad?.getHighEntropyValues) {
+    uad
+      .getHighEntropyValues(['architecture'])
+      .then(({ architecture }) => {
+        if (architecture !== 'x86') return;
+        document.querySelectorAll<HTMLElement>('.dl').forEach((dl) => {
+          const primary = dl.querySelector<HTMLAnchorElement>('[data-mac-primary]');
+          const alt = dl.querySelector<HTMLAnchorElement>('[data-mac-alt]');
+          const label = dl.querySelector<HTMLElement>('[data-mac-chip-label]');
+          if (!primary || !alt) return;
+          [primary.href, alt.href] = [alt.href, primary.href];
+          [primary.dataset.dl, alt.dataset.dl] = [alt.dataset.dl, primary.dataset.dl];
+          alt.textContent = 'Apple silicon Mac';
+          if (label) label.textContent = 'Intel';
+          dl.querySelector('[data-mac-size]')?.remove();
+        });
+      })
+      .catch(() => {});
+  }
+</script>
+
+<style>
+  .dl {
+    display: inline-grid;
+  }
+
+  .variant {
+    display: none;
+    gap: var(--space-3);
+    justify-items: inherit;
+  }
+
+  :global(html[data-os='linux']) .v-linux,
+  :global(html[data-os='mac']) .v-mac,
+  :global(html[data-os='other']) .v-other,
+  :global(html:not([data-os])) .v-other {
+    display: grid;
+  }
+
+  .alt {
+    color: var(--text-faint);
+    font-size: var(--text-sm);
+  }
+
+  .alt a {
+    color: var(--text-muted);
+    text-underline-offset: 3px;
+    text-decoration-color: var(--border-strong);
+  }
+
+  .alt a:hover {
+    color: var(--text);
+    text-decoration-color: var(--accent);
+  }
+</style>

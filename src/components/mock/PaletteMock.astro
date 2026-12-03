@@ -1,0 +1,194 @@
+---
+import AppWindow from './AppWindow.astro';
+import Icon from '../Icon.astro';
+---
+
+<div class="pm" data-mock data-at="500,700,2000,2600,3200,3800,4600" data-loop="9000" aria-hidden="true">
+  <AppWindow title="Factories" sidebar active="Factories" factories={[{ name: 'Feature builder' }, { name: 'Test and fix loop' }]}>
+    <div class="bg">
+      <div class="mk-h1">Factories</div>
+      <div class="ghost-grid">
+        <div class="mk-card g"></div><div class="mk-card g"></div><div class="mk-card g"></div><div class="mk-card g"></div>
+      </div>
+    </div>
+
+    <div class="keys" data-s="off" data-states="off,1:on,2:off">
+      <kbd>Ctrl</kbd><span>+</span><kbd>K</kbd>
+    </div>
+
+    <div class="palette mk-card" data-s="open" data-states="closed,2:open,7:closed-done">
+      <div class="pi">
+        <Icon name="search" size={13} />
+        <span class="query" data-type-at="2" data-type-ms="900">run feat</span>
+      </div>
+      <div class="results" data-s="r1" data-states="r1,4:r2,5:r1">
+        <div class="r r1">
+          <Icon name="play" size={12} />
+          <span>Run <b>Feat</b>ure builder</span>
+          <span class="mk-spacer"></span>
+          <kbd>Ctrl</kbd><kbd>↵</kbd>
+        </div>
+        <div class="r r2">
+          <Icon name="flow" size={12} />
+          <span>Open <b>Feat</b>ure builder</span>
+          <span class="mk-spacer"></span>
+          <span class="faint">Factory</span>
+        </div>
+        <div class="r">
+          <Icon name="history" size={12} />
+          <span>History: <b>feat</b>(api) rate limit</span>
+          <span class="mk-spacer"></span>
+          <span class="faint">Run</span>
+        </div>
+        <div class="r">
+          <Icon name="grid" size={12} />
+          <span>New from template: <b>Feat</b>ure</span>
+          <span class="mk-spacer"></span>
+          <kbd>Ctrl</kbd><kbd>N</kbd>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast mk-card" data-s="on" data-states="off,7:on">
+      <span class="mk-live"></span> Feature builder is running
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+  .pm :global(.mk-main) {
+    position: relative;
+    min-height: 17rem;
+  }
+
+  .bg {
+    display: grid;
+    gap: 0.6rem;
+    opacity: 0.5;
+  }
+
+  .ghost-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .g {
+    height: 3.5rem;
+  }
+
+  .keys {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    display: flex;
+    gap: 0.35rem;
+    align-items: center;
+    transform: translate(-50%, -50%);
+    color: var(--text-faint);
+    transition: opacity 200ms var(--ease);
+  }
+
+  .keys kbd {
+    min-width: 2.2rem;
+    height: 2.2rem;
+    font-size: var(--mk-text);
+    color: var(--text);
+  }
+
+  .keys[data-s='off'] {
+    opacity: 0;
+  }
+
+  .palette {
+    position: absolute;
+    left: 50%;
+    top: 0.9rem;
+    width: min(26rem, 88%);
+    transform: translateX(-50%);
+    overflow: hidden;
+    background: var(--bg-raised);
+    box-shadow: var(--shadow);
+    transition:
+      opacity 200ms var(--ease),
+      transform 260ms var(--ease-out);
+  }
+
+  .palette[data-s='closed'],
+  .palette[data-s='closed-done'] {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.98);
+  }
+
+  /* The finished frame shows the palette open: it is the point of the picture. */
+  .pm:not(.is-anim) .palette {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+
+  .pi {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8125rem;
+  }
+
+  .results {
+    display: grid;
+    padding: 0.3rem;
+  }
+
+  .r {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: var(--radius);
+    color: var(--text-muted);
+  }
+
+  .r b {
+    color: var(--text);
+    font-weight: var(--weight-strong);
+  }
+
+  .r kbd {
+    height: 1.2rem;
+    min-width: 1.2rem;
+    font-size: 0.5625rem;
+  }
+
+  .results[data-s='r1'] .r1,
+  .results[data-s='r2'] .r2 {
+    background: var(--accent-soft);
+    color: var(--text);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
+  .pm.is-anim.s6:not(.s7) .r1 {
+    background: var(--accent-line);
+  }
+
+  .toast {
+    position: absolute;
+    right: 0.9rem;
+    bottom: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.7rem;
+    background: var(--bg-raised);
+    box-shadow: var(--shadow);
+    transition:
+      opacity 250ms var(--ease),
+      transform 350ms var(--ease-out);
+  }
+
+  .toast[data-s='off'],
+  .pm:not(.is-anim) .toast {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+</style>

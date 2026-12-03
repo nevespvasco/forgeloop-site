@@ -1,0 +1,41 @@
+---
+interface Props {
+  overline: string;
+  title: string;
+}
+const { overline, title } = Astro.props;
+---
+
+<header class="page-head">
+  <div class="forge-bg"></div>
+  <div class="wrap inner">
+    <span class="overline" data-reveal>{overline}</span>
+    <h1 data-reveal style="--i: 1">{title}</h1>
+    <div class="lead" data-reveal style="--i: 2"><slot /></div>
+  </div>
+</header>
+
+<style>
+  .page-head {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(3.5rem, 8vw, 6rem) clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    text-align: center;
+  }
+
+  h1 {
+    font-size: var(--display-1);
+    letter-spacing: -0.035em;
+  }
+
+  .lead {
+    margin-inline: auto;
+  }
+</style>

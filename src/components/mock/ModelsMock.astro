@@ -1,0 +1,159 @@
+---
+import AppWindow from './AppWindow.astro';
+import Icon from '../Icon.astro';
+
+// Tiers rather than model names: the shipped lists change with every release.
+const rows = [
+  { kind: 'Plan', from: 'Claude CLI', to: 'Claude API', tier: 'strong' },
+  { kind: 'Generate', from: 'Claude CLI', to: 'Codex CLI', tier: 'balanced' },
+  { kind: 'Review', from: 'Claude CLI', to: 'Gemini CLI', tier: 'strong' },
+  { kind: 'Test & fix', from: 'Claude CLI', to: 'Claude CLI', tier: 'balanced' },
+  { kind: 'Docs', from: 'Claude CLI', to: 'Local model', tier: 'fast' },
+  { kind: 'Summarize', from: 'Claude CLI', to: 'OpenAI API', tier: 'fast' },
+];
+---
+
+<div class="mm" data-mock data-at="700,1500,2000,2400,2800,3200,3600,4200" data-loop="9000" aria-hidden="true">
+  <AppWindow title="Settings · Models">
+    <div class="mk-h">
+      <span class="mk-h1">Model strategy</span>
+      <span class="mk-spacer"></span>
+      <span class="mk-btn primary rec"><Icon name="sparkles" size={11} /> Apply recommended…</span>
+    </div>
+    <p class="faint hint">Which provider and model each kind of step uses. A factory can override it.</p>
+    <div class="table mk-card">
+      <div class="tr th">
+        <span>Step kind</span><span>Provider</span><span>Tier</span>
+      </div>
+      {
+        rows.map((r, i) => (
+          <div class="tr" data-s="new" data-states={`old,${i + 2}:new`}>
+            <span class="kind">{r.kind}</span>
+            <span class="prov">
+              <span class="chip old">
+                <Icon name="cpu" size={11} />
+                {r.from}
+              </span>
+              <span class="chip new">
+                <Icon name="cpu" size={11} />
+                {r.to}
+              </span>
+            </span>
+            <span class="tier">
+              <span class="old faint">balanced</span>
+              <span class={`new t-${r.tier}`}>{r.tier}</span>
+            </span>
+          </div>
+        ))
+      }
+    </div>
+    <div class="ready faint">
+      <span class="dot"></span> 5 providers ready · ties go to your default provider
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+
+  .hint {
+    margin: -0.3rem 0 0;
+    font-size: var(--mk-small);
+  }
+
+  .table {
+    display: grid;
+    overflow: hidden;
+  }
+
+  .tr {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 0.8fr;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.7rem;
+    border-top: 1px solid var(--border);
+    transition: background 600ms var(--ease);
+  }
+
+  .th {
+    border-top: 0;
+    color: var(--text-faint);
+    font-size: var(--mk-tiny);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .kind {
+    font-weight: var(--weight-medium);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-raised);
+    font-size: var(--mk-small);
+    white-space: nowrap;
+  }
+
+  .tier span {
+    font-family: var(--font-mono);
+    font-size: var(--mk-small);
+  }
+
+  .t-strong {
+    color: var(--accent-strong);
+  }
+
+  .t-balanced {
+    color: var(--info);
+  }
+
+  .t-fast {
+    color: var(--success);
+  }
+
+  .tr[data-s='old'] .new,
+  .tr[data-s='new'] .old {
+    display: none;
+  }
+
+  .mm.is-anim .tr[data-s='new'] .new {
+    animation: mm-in 500ms var(--ease-out);
+  }
+
+  .mm.is-anim .tr[data-s='new'] {
+    animation: mm-flash 1.2s var(--ease);
+  }
+
+  @keyframes mm-in {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+
+  @keyframes mm-flash {
+    0% {
+      background: var(--accent-soft);
+    }
+    100% {
+      background: transparent;
+    }
+  }
+
+  .mm.is-anim.s1:not(.s2) .rec {
+    transform: scale(0.95);
+    background: var(--accent-strong);
+  }
+
+  .ready {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--mk-small);
+  }
+</style>

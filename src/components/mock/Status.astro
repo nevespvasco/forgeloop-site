@@ -1,0 +1,12 @@
+---
+// Every state's icon in one slot; the parent's data-s picks the one that shows (see mock.css).
+import Icon from '../Icon.astro';
+---
+
+<span class="mk-st">
+  <i class="i-pending"></i>
+  <i class="i-running"></i>
+  <Icon name="checkCircle" size={14} class="i-done" />
+  <Icon name="clock" size={14} class="i-wait" />
+  <Icon name="errorCircle" size={14} class="i-fail" />
+</span>

@@ -1,0 +1,67 @@
+---
+// The app's window as a picture: title bar, optional sidebar, main pane. Decorative; every mockup also has a
+// text description next to it on the page.
+import '../../styles/mock.css';
+import Icon from '../Icon.astro';
+import Logo from '../Logo.astro';
+
+type Nav = 'Factories' | 'Work' | 'History' | 'Templates' | 'Memory' | 'Settings';
+
+interface Props {
+  title: string;
+  sidebar?: boolean;
+  active?: Nav;
+  /** Factory list in the sidebar; the first one marked live shows the running dot. */
+  factories?: { name: string; on?: boolean; live?: boolean }[];
+  class?: string;
+}
+
+const { title, sidebar = false, active = 'Factories', factories = [], class: className } = Astro.props;
+const nav: { label: Nav; icon: Parameters<typeof Icon>[0]['name'] }[] = [
+  { label: 'Factories', icon: 'flow' },
+  { label: 'Work', icon: 'inbox' },
+  { label: 'History', icon: 'history' },
+  { label: 'Templates', icon: 'grid' },
+  { label: 'Memory', icon: 'bookmark' },
+];
+---
+
+<div class:list={['mk mk-window', className]}>
+  <div class="mk-titlebar">
+    <span class="mk-lights"><i></i><i></i><i></i></span>
+    <span class="mk-wtitle">{title} · Forgeloop</span>
+  </div>
+  <div class="mk-body">
+    {
+      sidebar && (
+        <div class="mk-side">
+          <div class="mk-sbrand">
+            <Logo size={16} />
+            Forgeloop
+          </div>
+          <div class="mk-ssearch">
+            <Icon name="search" size={11} />
+            Search or run…
+            <kbd>Ctrl K</kbd>
+          </div>
+          {nav.map((n) => (
+            <div class:list={['mk-snav', { on: n.label === active }]}>
+              <Icon name={n.icon} size={12} />
+              {n.label}
+            </div>
+          ))}
+          {factories.length > 0 && <div class="mk-shead">Factories</div>}
+          {factories.map((f) => (
+            <div class:list={['mk-sitem', { on: f.on }]}>
+              <span>{f.name}</span>
+              {f.live && <span class="mk-live" />}
+            </div>
+          ))}
+        </div>
+      )
+    }
+    <div class="mk-main">
+      <slot />
+    </div>
+  </div>
+</div>

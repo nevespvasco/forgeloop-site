@@ -1,0 +1,95 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../lib/site';
+import { detectOs } from '../lib/release';
+import { getLatest } from '../lib/github';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { title, description = SITE.description, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
+const latest = await getLatest();
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: SITE.name,
+  description: SITE.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Linux, macOS',
+  license: 'https://opensource.org/licenses/MIT',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  ...(latest ? { softwareVersion: latest.tag.replace(/^v/, '') } : {}),
+  url: new URL('/', Astro.site).href,
+});
+
+// Runs before first paint: theme, motion preference and the visitor's system, so nothing flashes.
+// detectOs is the tested function from lib/release.ts, inlined as source.
+const boot = `
+(function () {
+  var d = document.documentElement;
+  d.classList.add('js');
+  var theme = 'dark', motion = '';
+  try { theme = localStorage.getItem('forgeloop-theme') || 'dark'; motion = localStorage.getItem('forgeloop-motion') || ''; } catch (e) {}
+  d.dataset.theme = theme === 'light' ? 'light' : 'dark';
+  if (motion === 'paused') d.classList.add('paused');
+  if (navigator.webdriver) d.classList.add('still');
+  d.dataset.os = (${detectOs.toString()})(navigator.userAgent);
+  setTimeout(function () { if (d.dataset.reveal !== 'ready') d.classList.add('still'); }, 2500);
+})();`;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/forgeloop-mark.png" />
+    <link rel="apple-touch-icon" href="/forgeloop-mark.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#141312" />
+    {latest && <meta name="forgeloop-release" content={latest.tag} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`Forgeloop: ${SITE.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={jsonLd} />
+    <script is:inline set:html={boot} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import '../scripts/site';
+      import '../scripts/mocks';
+      import '../scripts/live-release';
+    </script>
+  </body>
+</html>

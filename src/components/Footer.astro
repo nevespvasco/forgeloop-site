@@ -1,0 +1,126 @@
+---
+import Logo from './Logo.astro';
+import { links } from '../lib/links';
+import { getLatest } from '../lib/github';
+
+const latest = await getLatest();
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="about">
+      <a class="brand" href="/">
+        <Logo size={24} />
+        <span>Forgeloop</span>
+      </a>
+      <p class="faint">Forged locally. Reviewed by you.</p>
+      {latest && <p class="faint mono small" data-live-version-text>{latest.tag}</p>}
+    </div>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <a href="/#features">Features</a>
+      <a href="/download">Download</a>
+      <a href="/changelog">Changelog</a>
+    </nav>
+    <nav aria-label="Project">
+      <h2>Project</h2>
+      <a href={links.github} rel="noopener">Source code</a>
+      <a href={links.issues} rel="noopener">Issues</a>
+      <a href={links.architecture} rel="noopener">Architecture</a>
+      <a href={links.adr} rel="noopener">Decisions (ADRs)</a>
+    </nav>
+    <nav aria-label="Trust">
+      <h2>Trust</h2>
+      <a href={links.security} rel="noopener">Security</a>
+      <a href={links.license} rel="noopener">MIT license</a>
+      <a href="/#privacy">Privacy</a>
+    </nav>
+  </div>
+  <div class="wrap legal faint">
+    <span>© {year} Forgeloop contributors. MIT licensed.</span>
+    <span>No cookies, no analytics on this site.</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg-sunken);
+    padding-block: var(--space-10) var(--space-8);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: var(--space-8);
+  }
+
+  .about {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text);
+    font-weight: var(--weight-strong);
+    text-decoration: none;
+  }
+
+  .small {
+    font-size: var(--text-xs);
+  }
+
+  nav {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+
+  h2 {
+    margin-bottom: var(--space-1);
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  nav a {
+    color: var(--text-muted);
+    font-size: var(--text-base);
+    text-decoration: none;
+    width: fit-content;
+    padding-block: 0.15rem;
+  }
+
+  nav a:hover {
+    color: var(--text);
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: var(--space-10);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+    font-size: var(--text-xs);
+  }
+
+  @media (max-width: 44rem) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

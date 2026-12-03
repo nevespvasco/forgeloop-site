@@ -1,0 +1,217 @@
+---
+import AppWindow from './AppWindow.astro';
+import Status from './Status.astro';
+import Icon from '../Icon.astro';
+---
+
+<div class="wm" data-mock data-at="600,2000,3000,3600,5200,6600,7400" data-loop="11000" aria-hidden="true">
+  <AppWindow title="Work">
+    <div class="mk-h">
+      <span class="mk-h1">Work</span>
+      <span class="tabs">
+        <span class="on">Inbox</span><span>Runs board</span>
+      </span>
+    </div>
+
+    <div class="group">
+      <div class="mk-label">Pull requests you follow</div>
+      <div class="item mk-card pr" data-s="fail" data-states="running,2:fail">
+        <Icon name="git" size={13} class="src" />
+        <div class="it">
+          <span class="name">Rate limit the public routes <span class="faint">#128</span></span>
+          <span class="checks">
+            <Status />
+            <span class="c-run">CI · test (ubuntu) running</span>
+            <span class="c-fail">CI · test (ubuntu) failed</span>
+          </span>
+        </div>
+        <span class="mk-btn primary fix">Propose fix</span>
+      </div>
+    </div>
+
+    <div class="run mk-card" data-s="done" data-states="hidden,4:running,5:done">
+      <Status />
+      <div class="it">
+        <span class="name">Fix CI for #128</span>
+        <span class="faint small">From the failed log, scrubbed and fenced · proposes only</span>
+      </div>
+      <span class="mk-badge ok r-done">Fix proposed</span>
+    </div>
+
+    <div class="preview mk-card" data-s="sent" data-states="hidden,6:ask,7:sent">
+      <div class="mk-h">
+        <Icon name="send" size={12} />
+        <span class="name">Comment on #128</span>
+        <span class="mk-spacer"></span>
+        <span class="mk-badge p-ask">Preview</span>
+        <span class="mk-badge ok p-sent">Posted</span>
+      </div>
+      <p class="quote">The limiter rejected the health check in CI. The fix exempts <code>/health</code> and adds a test.</p>
+    </div>
+
+    <div class="group">
+      <div class="mk-label">Assigned issues · Notion board</div>
+      <div class="item mk-card quiet">
+        <Icon name="info" size={13} class="src" />
+        <span class="name">Search returns stale results after an import <span class="faint">#131</span></span>
+      </div>
+      <div class="item mk-card quiet">
+        <Icon name="layers" size={13} class="src" />
+        <span class="name">Q1 onboarding checklist <span class="faint">Notion</span></span>
+      </div>
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+  .wm :global(.mk-main) {
+    min-height: 21rem;
+  }
+
+  .tabs {
+    display: inline-flex;
+    gap: 0.15rem;
+    margin-left: 0.5rem;
+    padding: 0.15rem;
+    border-radius: var(--radius);
+    background: var(--bg-sunken);
+    font-size: var(--mk-small);
+  }
+
+  .tabs span {
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-faint);
+  }
+
+  .tabs .on {
+    background: var(--bg-raised);
+    color: var(--text);
+  }
+
+  .group {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .item,
+  .run {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .item :global(.src) {
+    color: var(--text-faint);
+    flex: none;
+  }
+
+  .it {
+    display: grid;
+    gap: 0.1rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .name {
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .small {
+    font-size: var(--mk-tiny);
+  }
+
+  .checks {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--mk-small);
+    color: var(--text-muted);
+  }
+
+  .pr[data-s='running'] .c-fail,
+  .pr[data-s='fail'] .c-run {
+    display: none;
+  }
+
+  .pr[data-s='fail'] {
+    border-color: color-mix(in srgb, var(--error) 45%, var(--border));
+  }
+
+  .pr[data-s='fail'] .c-fail {
+    color: var(--error);
+  }
+
+  .fix {
+    transition:
+      opacity 300ms var(--ease),
+      transform var(--dur) var(--ease);
+  }
+
+  .pr[data-s='running'] .fix {
+    opacity: 0;
+  }
+
+  .wm.is-anim.s3:not(.s4) .fix {
+    transform: scale(0.94);
+    background: var(--accent-strong);
+  }
+
+  .run,
+  .preview {
+    transition:
+      opacity 300ms var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .run[data-s='hidden'],
+  .preview[data-s='hidden'] {
+    display: none;
+  }
+
+  .run[data-s='running'] .r-done {
+    display: none;
+  }
+
+  .preview {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .preview[data-s='ask'] {
+    border-color: var(--accent-line);
+  }
+
+  .preview[data-s='ask'] .p-sent,
+  .preview[data-s='sent'] .p-ask {
+    display: none;
+  }
+
+  .quote {
+    margin: 0;
+    padding-left: 0.6rem;
+    border-left: 2px solid var(--border-strong);
+    color: var(--text-muted);
+  }
+
+  .quiet {
+    color: var(--text-muted);
+  }
+
+  .wm.is-anim .run:not([data-s='hidden']),
+  .wm.is-anim .preview:not([data-s='hidden']) {
+    animation: wm-in 450ms var(--ease-out);
+  }
+
+  @keyframes wm-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+</style>
