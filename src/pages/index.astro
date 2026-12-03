@@ -5,7 +5,7 @@ import Logo from '../components/Logo.astro';
 import Feature from '../components/Feature.astro';
 import DownloadButton from '../components/DownloadButton.astro';
 import RunMock from '../components/mock/RunMock.astro';
-import LoopMock from '../components/mock/LoopMock.astro';
+import FlowBuilderMock from '../components/mock/FlowBuilderMock.astro';
 import GateMock from '../components/mock/GateMock.astro';
 import ModelsMock from '../components/mock/ModelsMock.astro';
 import GitMock from '../components/mock/GitMock.astro';
@@ -19,18 +19,16 @@ import { SITE } from '../lib/site';
 import { links } from '../lib/links';
 import { getLatest, getChangelog } from '../lib/github';
 import { formatDate } from '../lib/release';
-import { renderItem } from '../lib/changelog';
+import { renderItem, summarizeItem } from '../lib/changelog';
 
 const latest = await getLatest();
 const { entries } = await getChangelog();
 const newest = entries.find((e) => !e.unreleased);
 const tag = newest ? `v${newest.version}` : null;
-// The bold lead sentence of each "Added" bullet makes a headline; the rest stays on the changelog page.
+// One short line per "Added" bullet; the full notes stay on the release page.
 const headlines = (newest?.groups.find((g) => g.kind === 'Added')?.items ?? [])
-  .map((item) => /^\*\*(.+?)\*\*/.exec(item)?.[1])
-  .filter((h): h is string => Boolean(h))
   .slice(0, 4)
-  .map((h) => renderItem(h, tag));
+  .map((item) => renderItem(summarizeItem(item), tag));
 
 const building: { icon: IconName; title: string; text: string; tag?: string }[] = [
   { icon: 'diamond', title: 'Approval gates', text: 'Pause before a step to approve the prompt, or after it to approve or edit the output.' },
@@ -92,8 +90,7 @@ const shortcuts = [
         <span class="hot">Review it.</span> Loop until it’s right.
       </h1>
       <p class="lead center" data-reveal style="--i: 2">
-        A keyboard-first desktop workbench for the way developers actually use AI: plan the work, delegate steps to
-        models, review and edit what comes back, and keep the context and history.
+        A keyboard-first desktop workbench to plan work, delegate it to models and review what comes back.
       </p>
       <div class="hero-cta" data-reveal style="--i: 3">
         <DownloadButton />
@@ -122,31 +119,36 @@ const shortcuts = [
   <section class="section" aria-labelledby="loop-title">
     <div class="wrap">
       <div class="section-head center" data-reveal>
-        <span class="overline">The loop</span>
-        <h2 id="loop-title">Reusable factories, with a human at every gate</h2>
+        <span class="overline">Set up a factory</span>
+        <h2 id="loop-title">Build the whole flow, step by step</h2>
         <p class="lead">
-          Design multi-step workflows once, point them at a project folder and run them with whichever backend suits
-          the task. Work goes round until review says it is right, then stops for you before anything changes.
+          Add steps, give each its own model, wrap review and refine in a loop, put a gate where you want the last
+          word. Then run it.
         </p>
       </div>
       <div class="loop-wrap" data-reveal style="--i: 1">
-        <LoopMock />
+        <FlowBuilderMock />
+        <p class="sr-only">
+          Building a factory in the app: a Plan step, an Implement step, an npm test command, a Review and refine loop
+          that stops on LGTM, an approval gate and a draft pull request step are added one by one. The run then goes
+          through each step, waits for your approval at the gate, and succeeds.
+        </p>
       </div>
       <ol class="loop-steps">
         <li data-reveal>
           <span class="n mono">01</span>
-          <h3>Plan and generate</h3>
-          <p>A strong model plans, a balanced one writes. Each step can use its own provider and model.</p>
+          <h3>Add steps</h3>
+          <p>Model steps and commands, each with its own provider and model.</p>
         </li>
         <li data-reveal style="--i: 1">
           <span class="n mono">02</span>
-          <h3>Test and review</h3>
-          <p>A command step runs your tests; a review step sends the work back to refine until it passes.</p>
+          <h3>Loop and gate</h3>
+          <p>Review and refine until a stop phrase appears, then pause for your approval.</p>
         </li>
         <li data-reveal style="--i: 2">
           <span class="n mono">03</span>
-          <h3>You approve</h3>
-          <p>Nothing is applied, committed or sent until you have seen it. Reject with feedback and it tries again.</p>
+          <h3>Run it</h3>
+          <p>Nothing is applied, committed or sent until you have seen it.</p>
         </li>
       </ol>
     </div>

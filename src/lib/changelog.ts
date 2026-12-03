@@ -132,3 +132,33 @@ export function changelogFromReleases(releases: { tag: string; date: string; bod
     .join('\n\n');
   return parseChangelog(markdown);
 }
+
+const SUMMARY_MAX = 140;
+
+/**
+ * The short version of one changelog bullet, for the site: the bold lead sentence when the bullet has one,
+ * otherwise its first sentence. Links shrink to their text, the result is one line of at most 140 characters
+ * (cut at a word boundary, never inside a code span), without a closing full stop. The full text stays on GitHub.
+ */
+export function summarizeItem(markdown: string): string {
+  const plain = markdown
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  let text = /^\*\*(.+?)\*\*/.exec(plain)?.[1] ?? '';
+  if (!text) {
+    text = plain.replace(/\*\*/g, '');
+    const sentence = /^(.+?[.!?])(?:\s|$)/.exec(text)?.[1];
+    if (sentence) text = sentence;
+  }
+  text = text.replace(/[.:;,\s]+$/, '');
+
+  if (text.length > SUMMARY_MAX) {
+    let cut = text.slice(0, SUMMARY_MAX);
+    cut = cut.slice(0, Math.max(cut.lastIndexOf(' '), 1));
+    if ((cut.match(/`/g) ?? []).length % 2 === 1) cut = cut.slice(0, cut.lastIndexOf('`'));
+    text = `${cut.replace(/[\s.,;:]+$/, '')}…`;
+  }
+  return text;
+}

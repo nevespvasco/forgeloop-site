@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import { getChangelog, getReleases } from '../lib/github';
-import { renderItem } from '../lib/changelog';
+import { renderItem, summarizeItem } from '../lib/changelog';
 import { formatDate } from '../lib/release';
 import { links } from '../lib/links';
 
@@ -29,8 +29,8 @@ const anchor = (version: string, unreleased: boolean) => (unreleased ? 'unreleas
 >
   <PageHead overline="Changelog" title="What changed">
     <p>
-      Every release, newest first, read straight from the app’s
-      <a href={links.changelog} rel="noopener">CHANGELOG.md</a>.
+      Every release in one line per change, newest first, read from the app’s
+      <a href={links.changelog} rel="noopener">CHANGELOG.md</a>. Each release links to its full notes and files.
     </p>
   </PageHead>
 
@@ -72,11 +72,9 @@ const anchor = (version: string, unreleased: boolean) => (unreleased ? 'unreleas
                     {e.unreleased && <span class="chip">Unreleased</span>}
                     {e.date && <time datetime={e.date}>{formatDate(e.date)}</time>}
                     {e.note && <span class="chip">{e.note}</span>}
-                    {release && (
-                      <a class="files" href={release.url} rel="noopener">
-                        <Icon name="download" size={14} /> Files
-                      </a>
-                    )}
+                    <a class="files" href={release?.url ?? links.changelog} rel="noopener">
+                      Full notes <Icon name="external" size={13} />
+                    </a>
                   </header>
                   {e.intro && <p class="intro">{e.intro}</p>}
                   {e.groups.map((g) => (
@@ -88,7 +86,7 @@ const anchor = (version: string, unreleased: boolean) => (unreleased ? 'unreleas
                       </h3>
                       <ul class="prose">
                         {g.items.map((item) => (
-                          <li set:html={renderItem(item, ref)} />
+                          <li set:html={renderItem(summarizeItem(item), ref)} />
                         ))}
                       </ul>
                     </section>

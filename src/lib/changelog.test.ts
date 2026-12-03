@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseChangelog, renderItem, changelogFromReleases } from './changelog.ts';
+import { parseChangelog, renderItem, changelogFromReleases, summarizeItem } from './changelog.ts';
 
 const real = readFileSync(new URL('./fixtures/CHANGELOG.md', import.meta.url), 'utf8');
 
@@ -108,4 +108,39 @@ test('falls back to the notes inside GitHub release bodies', () => {
       ],
     },
   ]);
+});
+
+test('a short item is the bold lead sentence, without its closing full stop', () => {
+  assert.equal(
+    summarizeItem('**A factory can open a pull request.** The new **Pull request** step commits what the run changed.'),
+    'A factory can open a pull request',
+  );
+  assert.equal(summarizeItem('**Model strategy** ([#47](https://x/47), [ADR](docs/a.md)): a provider per step kind.'), 'Model strategy');
+});
+
+test('without a bold lead, a short item is the first sentence, links reduced to their text', () => {
+  assert.equal(
+    summarizeItem('Long helper text on the Skills and Models screens is now one line plus an info tooltip. More detail follows.'),
+    'Long helper text on the Skills and Models screens is now one line plus an info tooltip',
+  );
+  assert.equal(summarizeItem('See [ADR-0026](docs/adr/0026.md) for the rename.'), 'See ADR-0026 for the rename');
+});
+
+test('a long sentence is cut at a word boundary and never inside a code span', () => {
+  const long = `Settings, providers, finished-run spend and executable lookups are cached instead of being read again on every call, and \`one model step keeps at most\` 2,000,000 characters of output.`;
+  const short = summarizeItem(long);
+  assert.ok(short.length <= 141, short);
+  assert.ok(short.endsWith('…'), short);
+  assert.equal((short.match(/`/g) ?? []).length % 2, 0, short);
+});
+
+test('every bullet of the real changelog gets a non-empty one-line summary', () => {
+  for (const entry of parseChangelog(real)) {
+    for (const group of entry.groups) {
+      for (const item of group.items) {
+        const s = summarizeItem(item);
+        assert.ok(s.length > 0 && s.length <= 141 && !s.includes('\n'), `${entry.version}: ${s}`);
+      }
+    }
+  }
 });

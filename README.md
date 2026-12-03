@@ -55,6 +55,9 @@ scripts/og-card.html   source of public/og.png
 `src/styles/tokens.css` is a copy of the app's `src/renderer/src/styles/tokens.css`: same warm-graphite neutrals,
 one orange accent for what you can act on, run-state colours, Inter and JetBrains Mono. Change the app first, then
 copy the file here. The icon paths in `Icon.astro` are the app's own set.
+The light/dark switch is the app's circular reveal (`src/scripts/theme-transition.ts` is a copy of the app's
+`themeTransition.ts`, with the matching CSS at the end of `global.css`); it falls back to an instant switch without the
+View Transitions API or under reduced motion.
 
 ## Mockups
 

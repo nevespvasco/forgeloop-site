@@ -1,0 +1,364 @@
+---
+// Setting up a whole factory, step by step: pick a step kind from the palette, watch it land in the flow, then
+// run it and watch each step finish. The markup is the finished frame (every step added, the run succeeded).
+import AppWindow from './AppWindow.astro';
+import Status from './Status.astro';
+import Icon, { type IconName } from '../Icon.astro';
+
+const palette: { icon: IconName; label: string; states: string }[] = [
+  { icon: 'sparkles', label: 'Model step', states: 'idle,1:press,3:idle' },
+  { icon: 'terminal', label: 'Command', states: 'idle,3:press,4:idle' },
+  { icon: 'loop', label: 'Loop', states: 'idle,4:press,5:idle' },
+  { icon: 'diamond', label: 'Gate', states: 'idle,6:press,7:idle' },
+  { icon: 'git', label: 'Pull request', states: 'idle,7:press,8:idle' },
+];
+---
+
+<div class="fb" data-mock data-at="500,1700,2900,4100,5300,6500,7700,8900,9700,10800,11800,12700,13600,14500,16000,17000" data-loop="21500" aria-hidden="true">
+  <AppWindow title="Feature builder · Design">
+    <div class="mk-h">
+      <span class="mk-h1">Feature builder</span>
+      <span class="badge" data-s="done" data-states="draft,8:run,14:wait,15:run,16:done">
+        <span class="mk-badge b-draft">Draft</span>
+        <span class="mk-badge run b-run"><Icon name="play" size={10} /> Running</span>
+        <span class="mk-badge wait b-wait"><Icon name="clock" size={10} /> Awaiting you</span>
+        <span class="mk-badge ok b-done"><Icon name="check" size={10} /> Succeeded</span>
+      </span>
+      <span class="mk-spacer"></span>
+      <span class="mk-btn primary runbtn" data-s="idle" data-states="idle,8:press,9:idle">
+        <Icon name="play" size={11} /> Run <kbd>Ctrl ↵</kbd>
+      </span>
+    </div>
+
+    <div class="cols">
+      <div class="palette">
+        <div class="mk-label">Add a step</div>
+        {
+          palette.map((p) => (
+            <div class="pal" data-s="idle" data-states={p.states}>
+              <Icon name={p.icon} size={12} />
+              {p.label}
+              <Icon name="plus" size={11} class="plus" />
+            </div>
+          ))
+        }
+      </div>
+
+      <ol class="flow">
+        <li class="step" data-s="on" data-states="off,1:on">
+          <div class="row" data-s="done" data-states="idle,9:running,10:done">
+            <Status />
+            <span class="ic"><Icon name="list" size={12} /></span>
+            <span class="nm">Plan</span>
+            <span class="kind">Planner</span>
+            <span class="chip m">strong · Claude API</span>
+          </div>
+        </li>
+
+        <li class="step" data-s="on" data-states="off,2:on">
+          <div class="row" data-s="done" data-states="idle,10:running,11:done">
+            <Status />
+            <span class="ic"><Icon name="sparkles" size={12} /></span>
+            <span class="nm">Implement</span>
+            <span class="kind">Generate</span>
+            <span class="chip m">balanced · Codex CLI</span>
+          </div>
+        </li>
+
+        <li class="step" data-s="on" data-states="off,3:on">
+          <div class="row" data-s="done" data-states="idle,11:running,12:done">
+            <Status />
+            <span class="ic"><Icon name="terminal" size={12} /></span>
+            <span class="nm mk-mono">npm test</span>
+            <span class="kind">Command</span>
+            <span class="chip">asks first</span>
+          </div>
+        </li>
+
+        <li class="step loop" data-s="on" data-states="off,4:on">
+          <div class="row" data-s="done" data-states="idle,12:running,14:done">
+            <Status />
+            <span class="ic"><Icon name="loop" size={12} /></span>
+            <span class="nm">Review ↔ refine</span>
+            <span class="chip stop">stop on <span class="mk-mono" data-type-at="5" data-type-ms="900">LGTM</span></span>
+            <span class="chip">max 3</span>
+          </div>
+          <div class="kids">
+            <div class="row kid" data-s="done" data-states="idle,12:running,13:done">
+              <Status />
+              <span class="ic"><Icon name="eye" size={11} /></span>
+              <span class="nm">Review</span>
+              <span class="chip m">strong · Gemini CLI</span>
+            </div>
+            <div class="row kid" data-s="done" data-states="idle,13:running,14:done">
+              <Status />
+              <span class="ic"><Icon name="edit" size={11} /></span>
+              <span class="nm">Refine</span>
+              <span class="chip m">balanced · Claude CLI</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="step" data-s="on" data-states="off,6:on">
+          <div class="row" data-s="done" data-states="idle,14:wait,15:done">
+            <Status />
+            <span class="ic gate"><Icon name="diamond" size={12} /></span>
+            <span class="nm">You approve</span>
+            <span class="kind">Gate · after the step</span>
+          </div>
+        </li>
+
+        <li class="step" data-s="on" data-states="off,7:on">
+          <div class="row" data-s="done" data-states="idle,15:running,16:done">
+            <Status />
+            <span class="ic"><Icon name="git" size={12} /></span>
+            <span class="nm">Open draft pull request</span>
+            <span class="kind">Preview first</span>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="result" data-s="done" data-states="hidden,16:done">
+      <Icon name="checkCircle" size={14} class="ok" />
+      <span>Run succeeded · 3 files ready to apply</span>
+      <span class="mk-spacer"></span>
+      <span class="mk-mono faint">
+        <span data-count-at="8" data-count-ms="8100" data-to="0.284" data-decimals="3" data-prefix="$">$0.284</span>
+      </span>
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+  .badge > span {
+    display: none;
+  }
+
+  .badge[data-s='draft'] .b-draft,
+  .badge[data-s='run'] .b-run,
+  .badge[data-s='wait'] .b-wait,
+  .badge[data-s='done'] .b-done {
+    display: inline-flex;
+  }
+
+  .runbtn kbd {
+    height: 1.1rem;
+    min-width: 0;
+    border-color: color-mix(in srgb, var(--accent-contrast) 30%, transparent);
+    background: transparent;
+    color: inherit;
+    font-size: 0.5625rem;
+  }
+
+  .runbtn {
+    transition:
+      transform var(--dur) var(--ease),
+      box-shadow var(--dur-slow) var(--ease);
+  }
+
+  .runbtn[data-s='press'] {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 0.9rem;
+    align-items: start;
+  }
+
+  .palette {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .pal {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    transition:
+      transform var(--dur) var(--ease),
+      border-color var(--dur-slow) var(--ease),
+      background var(--dur-slow) var(--ease),
+      color var(--dur-slow) var(--ease);
+  }
+
+  .pal :global(.plus) {
+    margin-left: auto;
+    opacity: 0.5;
+  }
+
+  .pal[data-s='press'] {
+    transform: translateX(3px) scale(0.97);
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  .flow {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The wire the steps hang on. */
+  .flow::before {
+    content: '';
+    position: absolute;
+    left: 0.97rem;
+    top: 0.9rem;
+    bottom: 0.9rem;
+    width: 1px;
+    background: var(--border-strong);
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    gap: 0.3rem;
+    transition:
+      opacity 350ms var(--ease),
+      transform 450ms var(--ease-out);
+  }
+
+  .step[data-s='off'] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  .row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+    transition:
+      border-color var(--dur-slow) var(--ease),
+      background var(--dur-slow) var(--ease);
+  }
+
+  .row[data-s='running'] {
+    border-color: color-mix(in srgb, var(--info) 50%, var(--border));
+    background: color-mix(in srgb, var(--info-soft) 55%, var(--bg-elevated));
+  }
+
+  .row[data-s='wait'] {
+    border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+    background: color-mix(in srgb, var(--warning-soft) 60%, var(--bg-elevated));
+  }
+
+  .ic {
+    display: inline-grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    flex: none;
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    color: var(--text-muted);
+  }
+
+  .ic.gate {
+    color: var(--text);
+  }
+
+  .nm {
+    flex: none;
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+
+  .kind {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-faint);
+    font-size: var(--mk-tiny);
+    white-space: nowrap;
+  }
+
+  .chip {
+    margin-left: auto;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-raised);
+    color: var(--text-muted);
+    font-size: var(--mk-tiny);
+    white-space: nowrap;
+  }
+
+  .chip + .chip {
+    margin-left: 0;
+  }
+
+  .chip.m {
+    color: var(--accent-strong);
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+  }
+
+  .loop .kids {
+    display: grid;
+    gap: 0.3rem;
+    margin-left: 1.6rem;
+    padding-left: 0.6rem;
+    border-left: 1px dashed var(--border-strong);
+  }
+
+  .kid {
+    min-height: 1.75rem;
+  }
+
+  .result {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--success) 35%, var(--border));
+    border-radius: var(--radius-lg);
+    background: var(--success-soft);
+    transition:
+      opacity 350ms var(--ease),
+      transform 450ms var(--ease-out);
+  }
+
+  .result :global(.ok) {
+    color: var(--success);
+  }
+
+  .result[data-s='hidden'] {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  @media (max-width: 40rem) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+
+    .palette {
+      display: none;
+    }
+
+    .kind,
+    .chip.m,
+    .stop {
+      display: none;
+    }
+  }
+</style>

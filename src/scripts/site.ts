@@ -1,6 +1,9 @@
 // Page chrome: theme and motion toggles, the header border on scroll, and the one-step reveal.
 
+import { setThemeAnimated, trackThemeOrigin } from './theme-transition';
+
 const root = document.documentElement;
+trackThemeOrigin();
 
 const save = (key: string, value: string) => {
   try {
@@ -31,8 +34,10 @@ function syncMotionLabel() {
 
 document.querySelectorAll('[data-theme-toggle]').forEach((btn) =>
   btn.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    save('forgeloop-theme', root.dataset.theme);
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    // The circle grows from the button that was pressed; the page changes theme under it.
+    setThemeAnimated(next, true);
+    save('forgeloop-theme', next);
     syncThemeLabel();
   }),
 );
@@ -87,4 +92,3 @@ if (reduce || !('IntersectionObserver' in window)) {
   items.forEach((el) => io.observe(el));
 }
 
-export {};
