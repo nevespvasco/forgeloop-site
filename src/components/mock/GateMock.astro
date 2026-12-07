@@ -12,8 +12,8 @@ import Icon from '../Icon.astro';
         <span class="title">Plan</span>
         <span class="faint small">Gate after the step</span>
         <span class="mk-spacer"></span>
-        <span class="mk-badge wait w">Awaiting approval</span>
-        <span class="mk-badge ok d">Approved with your edit</span>
+        <span class="mk-pill wait w"><Icon name="pause" size={11} /> Awaiting approval</span>
+        <span class="mk-pill ok d"><Icon name="checkCircle" size={11} /> Approved with your edit</span>
       </div>
       <div class="body">
         <p>1. Add a nullable <code>archived_at</code> column</p>
@@ -37,7 +37,7 @@ import Icon from '../Icon.astro';
         <span class="term"><Icon name="terminal" size={13} /></span>
         <span class="title">Command step wants to run</span>
         <span class="mk-spacer"></span>
-        <span class="mk-badge wait w">Needs approval</span>
+        <span class="mk-pill wait w"><Icon name="pause" size={11} /> Needs approval</span>
         <span class="mk-badge ok d">exit code: 0</span>
       </div>
       <pre class="line mk-mono">$ npx prisma migrate dev --name archived-at</pre>

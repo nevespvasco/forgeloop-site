@@ -1,5 +1,6 @@
 ---
 import AppWindow from './AppWindow.astro';
+import { tree } from './tree';
 import Status from './Status.astro';
 import Icon, { type IconName } from '../Icon.astro';
 
@@ -47,20 +48,15 @@ const review = `Looks good: the limiter is covered and 429s carry Retry-After. O
     pointer
     sidebar
     active="Factories"
-    factories={[
-      { name: 'Feature builder', on: true, live: true },
-      { name: 'Pull request reviewer' },
-      { name: 'Test and fix loop' },
-      { name: 'Release notes' },
-      { name: 'Bug triage' },
-    ]}
+    projects={tree('Feature builder', 'Feature builder')}
+    archived={2}
   >
     <div class="mk-h">
       <span class="mk-h1">Feature builder</span>
       <span class="badge-slot" data-s="done" data-states="run,5:wait,7:done">
-        <span class="mk-badge run b-run"><Icon name="play" size={10} /> Running</span>
-        <span class="mk-badge wait b-wait"><Icon name="clock" size={10} /> Awaiting approval</span>
-        <span class="mk-badge ok b-done"><Icon name="check" size={10} /> Succeeded</span>
+        <span class="mk-pill run b-run"><i class="mk-pspin"></i> Running</span>
+        <span class="mk-pill wait b-wait"><Icon name="pause" size={11} /> Awaiting approval</span>
+        <span class="mk-pill ok b-done"><Icon name="checkCircle" size={11} /> Succeeded</span>
       </span>
       <span class="mk-spacer"></span>
       <span class="mk-btn hide-sm"><Icon name="refresh" size={11} /> Re-run</span>

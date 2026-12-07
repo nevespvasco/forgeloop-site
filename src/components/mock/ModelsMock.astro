@@ -17,6 +17,7 @@ const rows = [
       <span class="mk-spacer"></span>
       <span class="mk-btn primary rec"><Icon name="sparkles" size={11} /> Apply recommended…</span>
     </div>
+    <div class="preset"><span class="faint">Preset</span><span class="mk-input pick">Balanced <Icon name="chevronDown" size={10} /></span></div>
     <p class="faint hint">Which provider and model each level uses. A preset can mix every provider you have connected.</p>
     <div class="table mk-card">
       <div class="tr th">
@@ -47,6 +48,20 @@ const rows = [
 </div>
 
 <style>
+
+  .preset {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--mk-small);
+  }
+
+  .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.5rem;
+  }
 
   .hint {
     margin: -0.3rem 0 0;

@@ -1,0 +1,337 @@
+---
+// A project and the factories inside it. The sidebar shows the tree (every factory belongs to one project); the
+// project page has the app's tabs. The pointer first opens "Where it runs" and picks a worktree, then goes back to
+// Overview and archives a factory from its menu. The markup is the finished frame; scripts/mocks.ts plays the marks.
+import AppWindow from './AppWindow.astro';
+import Icon from '../Icon.astro';
+import { tree } from './tree';
+
+// Marks (ms): 1 pointer→Where it runs · 2 that tab opens · 3 pointer→New worktree · 4 worktree chosen
+// · 5 pointer→Overview · 6 Overview back · 7 pointer→⋯ on Release notes · 8 menu opens · 9 pointer→Archive
+// · 10 archived, toast.
+const marks = '500,1500,2700,3500,5000,5900,7000,7800,9000,9700';
+
+const cards = [
+  { name: 'Feature builder', meta: 'Claude API · 6 steps', last: 'Succeeded', ok: true, pinned: true },
+  { name: 'Test and fix loop', meta: 'Balanced preset · 4 steps', last: 'Succeeded', ok: true },
+  { name: 'Release notes', meta: 'Codex CLI · 3 steps · daily', last: 'Never run', ok: false },
+];
+---
+
+<div class="pj" data-mock data-at={marks} data-loop="14000" aria-hidden="true">
+  <AppWindow title="api" pointer sidebar active="Projects" projects={tree('')} archived={2}>
+    <div class="mk-h top">
+      <Icon name="folder" size={14} />
+      <span class="mk-h1">api</span>
+      <span class="faint small mk-mono">~/code/api</span>
+      <span class="mk-spacer"></span>
+      <span class="mk-btn primary"><Icon name="plus" size={11} /> New factory</span>
+    </div>
+
+    <div class="tabs">
+      <span class="tab" data-s="on" data-states="on,2:off,6:on" data-point="5">Overview</span>
+      <span class="tab" data-s="off" data-states="off,2:on,6:off" data-point="1">Where it runs</span>
+      <span class="tab">Files</span>
+      <span class="tab">Git</span>
+    </div>
+
+    <div class="stack">
+      <section class="pane over" data-s="on" data-states="on,2:off,6:on">
+        <div class="lab">Factories in this project</div>
+        <div class="grid">
+          {
+            cards.map((c, i) => (
+              <div class="card mk-card" data-s={i === 2 ? 'off' : 'on'} data-states={i === 2 ? 'on,10:off' : undefined}>
+                <div class="ti">
+                  <div class="mk-h nm">
+                    <b>{c.name}</b>
+                    {c.pinned && <Icon name="pin" size={10} />}
+                  </div>
+                  <p class="faint small meta">{c.meta}</p>
+                </div>
+                <p class:list={['last', c.ok ? 'ok' : 'faint']}>
+                  {c.ok ? <Icon name="checkCircle" size={11} /> : null}
+                  {c.last}
+                </p>
+                <span class="more" data-point={i === 2 ? '7' : undefined}><Icon name="more" size={12} /></span>
+                {i === 2 && (
+                  <div class="menu mk-card" data-s="off" data-states="off,8:on,10:off">
+                    <span>Pin to top</span>
+                    <span>Rename…</span>
+                    <span>Duplicate</span>
+                    <span>Copy to project…</span>
+                    <span class="hit" data-point="9">Archive</span>
+                  </div>
+                )}
+              </div>
+            ))
+          }
+        </div>
+        <p class="faint small tpl"><Icon name="grid" size={11} /> Start from a template: the ones that fit this project come first.</p>
+      </section>
+
+      <section class="pane runs" data-s="off" data-states="off,2:on,6:off">
+        <div class="lab">Where a run works</div>
+        <div class="opts">
+          <div class="opt"><span class="rad"></span><b>Project folder</b><span class="faint small">your checkout, changes land here</span></div>
+          <div class="opt"><span class="rad"></span><b>New branch</b><span class="faint small">one branch per run</span></div>
+          <div class="opt" data-s="idle" data-states="idle,4:on" data-point="3">
+            <span class="rad"></span><b>New worktree</b><span class="faint small">your checkout is never touched</span>
+          </div>
+        </div>
+        <p class="faint small">Every factory in this project runs here. Set it once.</p>
+      </section>
+    </div>
+
+    <div class="toast" data-s="on" data-states="off,10:on">
+      <Icon name="archive" size={12} /> Release notes archived <span class="faint">· restore it from Archived</span>
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+  .top {
+    gap: 0.5rem;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.9rem;
+    margin: 0.5rem 0 0.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 0.35rem 0;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-size: var(--mk-small);
+    white-space: nowrap;
+  }
+
+  .tab[data-s='on'] {
+    border-bottom-color: var(--accent);
+    color: var(--text);
+  }
+
+  /* Both panes share one cell so the window never changes height. */
+  .stack {
+    display: grid;
+  }
+
+  .pane {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    min-width: 0;
+    transition: opacity 300ms var(--ease);
+  }
+
+  .pane[data-s='off'] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .lab {
+    color: var(--text-faint);
+    font-size: var(--mk-tiny);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.7rem;
+    transition:
+      opacity 350ms var(--ease),
+      transform 450ms var(--ease-out);
+  }
+
+  .card[data-s='off'] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  .card p {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .ti {
+    display: grid;
+    min-width: 0;
+  }
+
+  .meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nm {
+    min-width: 0;
+  }
+
+  .nm b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .more {
+    display: inline-grid;
+    place-items: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-faint);
+  }
+
+  .last {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: var(--mk-small);
+  }
+
+  .last.ok {
+    color: var(--success);
+  }
+
+  .menu {
+    position: absolute;
+    top: 1.9rem;
+    right: 0.4rem;
+    z-index: 2;
+    display: grid;
+    min-width: 8.5rem;
+    padding: 0.25rem;
+    box-shadow: var(--shadow);
+    background: var(--bg-raised);
+    transition:
+      opacity 200ms var(--ease),
+      transform 250ms var(--ease-out);
+  }
+
+  .menu[data-s='off'] {
+    opacity: 0;
+    transform: translateY(-4px);
+    visibility: hidden;
+  }
+
+  .menu span {
+    padding: 0.25rem 0.45rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: var(--mk-small);
+    white-space: nowrap;
+  }
+
+  .menu .hit {
+    color: var(--text);
+  }
+
+  .tpl {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+  }
+
+  .opts {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+    transition:
+      border-color var(--dur-slow) var(--ease),
+      background var(--dur-slow) var(--ease);
+  }
+
+  .opt b {
+    white-space: nowrap;
+  }
+
+  .opt .small {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .opt .rad {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 50%;
+  }
+
+  .opt[data-s='on'] {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+  }
+
+  .opt[data-s='on'] .rad {
+    border-color: var(--accent);
+    background: radial-gradient(circle, var(--accent) 40%, transparent 45%);
+  }
+
+  .toast {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--success);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow);
+    font-size: var(--mk-small);
+    transition:
+      opacity 300ms var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .toast[data-s='off'] {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .pj.is-anim.s10 .mk-pointer {
+    opacity: 0;
+  }
+
+
+  @media (max-width: 40rem) {
+    .top .small,
+    .top .mk-btn,
+    .tabs .tab:nth-child(n + 3),
+    .meta,
+    .tpl {
+      display: none;
+    }
+  }
+</style>
