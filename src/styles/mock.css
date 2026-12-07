@@ -591,6 +591,33 @@
 .mk [data-tone='machine'] { --kind: var(--kind-machine); }
 .mk [data-tone='pr'] { --kind: var(--kind-pr); }
 
+/* A step inside a run: marker, title, kind tag, state, then model and time at the tail (the app's timeline row). */
+.mk-sr-title {
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+.mk-sr-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--kind, var(--text-muted));
+  font-size: var(--mk-tiny);
+  white-space: nowrap;
+}
+
+.mk-sr-meta {
+  color: var(--text-faint);
+  font-size: var(--mk-tiny);
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .mk-sr-meta {
+    display: none;
+  }
+}
+
 /* The icon tile of a step, tinted by its kind. */
 .mk-kic {
   display: inline-grid;

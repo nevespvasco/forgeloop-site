@@ -2,7 +2,7 @@
 // An agent over the Agent Client Protocol as a step (the app's ADR-0052 to ADR-0055): its tool calls on a timeline, a
 // write staged for you to apply, and a command it asks for, answered once. Finished frame: the step done, one file staged.
 import AppWindow from './AppWindow.astro';
-import Status from './Status.astro';
+import MockStepRow from './MockStepRow.astro';
 import Icon from '../Icon.astro';
 
 // Marks (ms): 1 reads · 2 edit staged · 3 asks to run tests · 4 pointer→Allow once · 5 tests run · 6 tests pass
@@ -13,14 +13,9 @@ const marks = '700,1900,3100,4700,5300,6700,7600';
 <div class="am" data-mock data-at={marks} data-loop="11500" aria-hidden="true">
   <AppWindow title="Rate limiting" pointer>
     <div class="step mk-card" data-s="done" data-states="running,7:done">
-      <div class="mk-h head">
-        <Status />
-        <span class="mk-kic" data-tone="generate"><Icon name="sparkles" size={11} /></span>
-        <span class="title">Implement</span>
-        <span class="faint small">Codex over ACP</span>
-        <span class="mk-spacer"></span>
+      <MockStepRow title="Implement" kind="Generate" tone="generate" icon="sparkles" meta="Codex over ACP">
         <span class="mk-badge"><Icon name="shield" size={10} /> Supervised</span>
-      </div>
+      </MockStepRow>
 
       <ol class="tools">
         <li class="tool" data-s="done" data-states="pending,1:done">

@@ -3,7 +3,7 @@
 // pick moves straight on, "Other" takes your own words, and the answers go back to the model after the last one.
 // Finished frame: the second question with an answer of your own, ready to send.
 import AppWindow from './AppWindow.astro';
-import Status from './Status.astro';
+import MockStepRow from './MockStepRow.astro';
 import Icon from '../Icon.astro';
 
 // Marks (ms): 1 the step stops with questions · 2 pointer picks Redis · 3 question 2 · 4 pointer→Other · 5 typing
@@ -17,15 +17,11 @@ const q2 = ['429 with a Retry-After header', '503 Service unavailable'];
 <div class="qm" data-mock data-at={marks} data-loop="12500" aria-hidden="true">
   <AppWindow title="Rate limiting" pointer>
     <div class="step mk-card" data-s="wait" data-states="pending,1:wait,7:running,8:done">
-      <div class="mk-h head">
-        <Status />
-        <span class="kic mk-kic" data-tone="plan"><Icon name="list" size={11} /></span>
-        <span class="title">Plan</span>
-        <span class="mk-spacer"></span>
+      <MockStepRow title="Plan" kind="Plan" tone="plan" icon="list" meta="Claude API">
         <span class="mk-pill wait w"><Icon name="pause" size={11} /> Has questions</span>
         <span class="mk-pill run r"><i class="mk-pspin"></i> Round 2</span>
         <span class="mk-pill ok d"><Icon name="checkCircle" size={11} /> Settled</span>
-      </div>
+      </MockStepRow>
 
       <div class="panel" data-s="on" data-states="off,1:on,7:off">
         <p class="ask">
@@ -124,15 +120,15 @@ const q2 = ['429 with a Retry-After header', '503 Service unavailable'];
     font-weight: var(--weight-strong);
   }
 
-  .head .w,
-  .head .r,
-  .head .d {
+  :global(.head) .w,
+  :global(.head) .r,
+  :global(.head) .d {
     display: none;
   }
 
-  [data-s='wait'] > .head .w,
-  [data-s='running'] > .head .r,
-  [data-s='done'] > .head .d {
+  [data-s='wait'] > :global(.head) .w,
+  [data-s='running'] > :global(.head) .r,
+  [data-s='done'] > :global(.head) .d {
     display: inline-flex;
   }
 

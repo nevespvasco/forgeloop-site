@@ -93,6 +93,17 @@ const review = `Looks good: the limiter is covered and 429s carry Retry-After. O
       </div>
     </div>
 
+    <div class="callslot">
+      <div class="callout" data-s="done" data-states="done,5:wait,7:done">
+        <Icon name="pause" size={14} />
+        <div class="call-body">
+          <div class="call-title">Waiting for you</div>
+          One step is paused at an approval gate. The run continues once you decide.
+        </div>
+        <span class="mk-btn primary">Go to it</span>
+      </div>
+    </div>
+
     <ol class="stages">
       {
         stages.map((s) => (
@@ -185,6 +196,49 @@ const review = `Looks good: the limiter is covered and 429s carry Retry-After. O
 
   .run.is-anim.s1 .budget .mk-bar i {
     transition: transform 10.5s cubic-bezier(0.3, 0.2, 0.2, 1);
+  }
+
+  /* The app's "Waiting for you" callout: it appears while the gate waits and takes its space only while it plays. */
+  .callslot {
+    display: grid;
+  }
+
+  .run.is-anim .callslot {
+    min-height: 3.1rem;
+  }
+
+  .callout {
+    display: flex;
+    gap: 0.55rem;
+    align-items: center;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+    border-radius: var(--radius);
+    background: var(--warning-soft);
+    font-size: var(--mk-small);
+    transition:
+      opacity 300ms var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .callout[data-s='done'] {
+    display: none;
+  }
+
+  .callout :global(svg) {
+    flex: none;
+    color: var(--warning);
+  }
+
+  .call-body {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-muted);
+  }
+
+  .call-title {
+    color: var(--text);
+    font-weight: var(--weight-strong);
   }
 
   .stages {
