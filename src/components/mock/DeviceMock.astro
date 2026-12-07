@@ -1,0 +1,259 @@
+---
+// A Device step (the app's ADR-0036): the approval lists what it will do in plain words, then each action runs on the
+// emulator and the screenshot is kept with the run. Finished frame: every action done and the screenshot shown.
+import AppWindow from './AppWindow.astro';
+import Status from './Status.astro';
+import Icon from '../Icon.astro';
+
+// Marks (ms): 1 the step asks · 2 pointer→Approve · 3 boot · 4 install · 5 launch · 6 UI tests · 7 screenshot · 8 done.
+const marks = '500,2600,3200,4300,5100,5900,7700,8700';
+
+const actions = [
+  { what: 'Start the emulator', arg: 'Pixel 8 · API 35', run: 3 },
+  { what: 'Install the app', arg: 'app/build/outputs/apk/debug/app-debug.apk', run: 4 },
+  { what: 'Launch it', arg: 'com.acme.shop', run: 5 },
+  { what: 'Run the UI tests', arg: 'Gradle connected tests', run: 6 },
+  { what: 'Take a screenshot', arg: 'after 2 s', run: 7 },
+];
+---
+
+<div class="dm" data-mock data-at={marks} data-loop="12500" aria-hidden="true">
+  <AppWindow title="Checkout flow" pointer>
+    <div class="step mk-card" data-s="done" data-states="pending,1:wait,3:running,8:done">
+        <div class="mk-h head">
+          <Status />
+          <span class="mk-kic" data-tone="machine"><Icon name="phone" size={11} /></span>
+          <span class="title">Run on Android</span>
+          <span class="mk-spacer"></span>
+          <span class="mk-badge wait w">Needs approval</span>
+          <span class="mk-badge run r">Running</span>
+          <span class="mk-badge ok d">1 screenshot</span>
+        </div>
+        <p class="intro faint">This step will:</p>
+        <ol class="acts">
+          {
+            actions.map((a) => (
+              <li class="act" data-s="done" data-states={`pending,${a.run}:running,${a.run + 1}:done`}>
+                <Status />
+                <span class="what">{a.what}</span>
+                <span class="arg mk-mono">{a.arg}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="actions" data-s="off" data-states="on,3:off">
+          <span class="faint small">Trusted factories skip this</span>
+          <span class="mk-spacer"></span>
+          <span class="mk-btn ghost">Skip</span>
+          <span class="mk-btn primary b-ok" data-point="2">Approve</span>
+        </div>
+
+        <figure class="shot" data-s="on" data-states="off,8:on">
+          <div class="screen">
+            <i class="px-bar"></i>
+            <i class="px-hero"></i>
+            <i class="px-row"></i>
+            <i class="px-row px-short"></i>
+            <i class="px-btn"></i>
+          </div>
+          <figcaption>
+            <span class="mk-mono">screenshot.png</span>
+            <span class="faint small">Kept with the run</span>
+          </figcaption>
+        </figure>
+      </div>
+  </AppWindow>
+</div>
+
+<style>
+  .dm :global(.mk-main) {
+    min-height: 19rem;
+  }
+
+  .step {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.7rem 0.8rem;
+    transition:
+      opacity 350ms var(--ease),
+      transform 450ms var(--ease-out),
+      border-color var(--dur-slow) var(--ease);
+  }
+
+  .step[data-s='pending'] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .step[data-s='wait'] {
+    border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+  }
+
+  .title {
+    font-weight: var(--weight-strong);
+  }
+
+  .head .w,
+  .head .r,
+  .head .d {
+    display: none;
+  }
+
+  [data-s='wait'] > .head .w,
+  [data-s='running'] > .head .r,
+  [data-s='done'] > .head .d {
+    display: inline-flex;
+  }
+
+  .intro {
+    margin: 0;
+    font-size: var(--mk-small);
+  }
+
+  .acts {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.45rem 0.55rem;
+    border-radius: var(--radius);
+    background: var(--code-bg);
+    list-style: none;
+  }
+
+  .act {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .what {
+    flex: none;
+    font-weight: var(--weight-medium);
+  }
+
+  .arg {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: var(--mk-tiny);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Each action shows its own state, not the card's; while the step waits the list reads as a plan, with no icons. */
+  .dm .act :global(.mk-st > *) {
+    display: none;
+  }
+
+  .dm .act[data-s='pending'] :global(.mk-st .i-pending),
+  .dm .act[data-s='running'] :global(.mk-st .i-running),
+  .dm .act[data-s='done'] :global(.mk-st .i-done) {
+    display: block;
+  }
+
+  .dm .step[data-s='wait'] .act :global(.mk-st) {
+    visibility: hidden;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .actions[data-s='off'] {
+    display: none;
+  }
+
+  .small {
+    font-size: var(--mk-tiny);
+  }
+
+  .shot {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6rem;
+    margin: 0;
+    transition:
+      opacity 400ms var(--ease),
+      transform 500ms var(--ease-out);
+  }
+
+  .shot[data-s='off'] {
+    display: none;
+  }
+
+  .dm.is-anim.s8 .shot {
+    animation: dm-in 500ms var(--ease-out);
+  }
+
+  @keyframes dm-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  .screen {
+    display: grid;
+    align-content: start;
+    gap: 0.22rem;
+    width: 3.4rem;
+    height: 6.2rem;
+    padding: 0.35rem 0.3rem;
+    border: 2px solid var(--border-strong);
+    border-radius: 0.6rem;
+    background: var(--bg-elevated);
+  }
+
+  .screen i {
+    display: block;
+    border-radius: 2px;
+    background: var(--bg-active);
+  }
+
+  .screen .px-bar {
+    height: 0.25rem;
+    width: 55%;
+  }
+
+  .screen .px-hero {
+    height: 1.6rem;
+    background: var(--accent-soft);
+  }
+
+  .screen .px-row {
+    height: 0.3rem;
+  }
+
+  .screen .px-short {
+    width: 65%;
+  }
+
+  .screen .px-btn {
+    height: 0.55rem;
+    margin-top: 0.2rem;
+    background: var(--accent);
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .dm.is-anim.s2:not(.s3) .b-ok {
+    transform: scale(0.94);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .dm.is-anim.s3 :global(.mk-pointer) {
+    opacity: 0;
+  }
+
+  @media (max-width: 40rem) {
+    .actions .small {
+      display: none;
+    }
+  }
+</style>

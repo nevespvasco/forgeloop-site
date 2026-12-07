@@ -1,0 +1,170 @@
+---
+// An agent over the Agent Client Protocol as a step (the app's ADR-0052 to ADR-0055): its tool calls on a timeline, a
+// write staged for you to apply, and a command it asks for, answered once. Finished frame: the step done, one file staged.
+import AppWindow from './AppWindow.astro';
+import Status from './Status.astro';
+import Icon from '../Icon.astro';
+
+// Marks (ms): 1 reads · 2 edit staged · 3 asks to run tests · 4 pointer→Allow once · 5 tests run · 6 tests pass
+// · 7 step done.
+const marks = '700,1900,3100,4700,5300,6700,7600';
+---
+
+<div class="am" data-mock data-at={marks} data-loop="11500" aria-hidden="true">
+  <AppWindow title="Rate limiting" pointer>
+    <div class="step mk-card" data-s="done" data-states="running,7:done">
+      <div class="mk-h head">
+        <Status />
+        <span class="mk-kic" data-tone="generate"><Icon name="sparkles" size={11} /></span>
+        <span class="title">Implement</span>
+        <span class="faint small">Codex over ACP</span>
+        <span class="mk-spacer"></span>
+        <span class="mk-badge"><Icon name="shield" size={10} /> Supervised</span>
+      </div>
+
+      <ol class="tools">
+        <li class="tool" data-s="done" data-states="pending,1:done">
+          <Icon name="file" size={11} />
+          <span>Read</span>
+          <span class="mk-mono arg">src/api/router.ts</span>
+        </li>
+        <li class="tool" data-s="done" data-states="pending,2:done">
+          <Icon name="edit" size={11} />
+          <span>Edit</span>
+          <span class="mk-mono arg">src/api/limit.ts</span>
+          <span class="mk-badge accent tag">Staged</span>
+        </li>
+        <li class="tool" data-s="done" data-states="pending,5:running,6:done">
+          <Icon name="terminal" size={11} />
+          <span>Run</span>
+          <span class="mk-mono arg">npm test</span>
+          <span class="mk-badge ok tag">6 passed</span>
+        </li>
+      </ol>
+
+      <div class="ask" data-s="off" data-states="off,3:on,5:off">
+        <p><Icon name="help" size={11} /> The agent asks to run <code>npm test</code> in the workspace</p>
+        <div class="actions">
+          <span class="mk-btn ghost">Reject</span>
+          <span class="mk-spacer"></span>
+          <span class="mk-btn primary b-ok" data-point="4">Allow once</span>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span class="faint small">Context 38% · $0.042</span>
+        <span class="mk-spacer"></span>
+        <span class="mk-btn apply" data-s="on" data-states="off,7:on"><Icon name="check" size={10} /> Apply 1 file</span>
+      </div>
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+  .am :global(.mk-main) {
+    min-height: 17rem;
+  }
+
+  .step {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.7rem 0.8rem;
+  }
+
+  .title {
+    font-weight: var(--weight-strong);
+  }
+
+  .small {
+    font-size: var(--mk-tiny);
+  }
+
+  .tools {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0 0 0 0.6rem;
+    border-left: 2px solid var(--border);
+    list-style: none;
+  }
+
+  .tool {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    color: var(--text-muted);
+    transition:
+      opacity 300ms var(--ease),
+      transform 400ms var(--ease-out);
+  }
+
+  .tool span:first-of-type {
+    color: var(--text);
+    font-weight: var(--weight-medium);
+  }
+
+  .tool[data-s='pending'] {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+
+  .tool[data-s='running'] .tag {
+    visibility: hidden;
+  }
+
+  .arg {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tag {
+    margin-left: auto;
+  }
+
+  .ask {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border));
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--warning-soft) 35%, var(--bg-elevated));
+  }
+
+  .ask[data-s='off'] {
+    display: none;
+  }
+
+  .ask p {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+  }
+
+  .actions,
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .apply {
+    transition: opacity 300ms var(--ease);
+  }
+
+  .apply[data-s='off'] {
+    opacity: 0;
+  }
+
+  .am.is-anim.s4:not(.s5) .b-ok {
+    transform: scale(0.94);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .am.is-anim.s5 :global(.mk-pointer) {
+    opacity: 0;
+  }
+</style>

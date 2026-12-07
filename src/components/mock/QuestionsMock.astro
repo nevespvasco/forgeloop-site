@@ -1,0 +1,278 @@
+---
+// A step that asks instead of guessing (the app's ADR-0061): one question at a time, the model's suggestion marked, the
+// pick moves straight on, "Other" takes your own words, and the answers go back to the model after the last one.
+// Finished frame: the second question with an answer of your own, ready to send.
+import AppWindow from './AppWindow.astro';
+import Status from './Status.astro';
+import Icon from '../Icon.astro';
+
+// Marks (ms): 1 the step stops with questions · 2 pointer picks Redis · 3 question 2 · 4 pointer→Other · 5 typing
+// · 6 pointer→Send · 7 answers sent, the step runs again · 8 the plan is settled.
+const marks = '600,1900,2600,3800,4400,6700,7400,9000';
+
+const q1 = ['In memory, per process', 'In Redis, shared by every instance', 'In the database'];
+const q2 = ['429 with a Retry-After header', '503 Service unavailable'];
+---
+
+<div class="qm" data-mock data-at={marks} data-loop="12500" aria-hidden="true">
+  <AppWindow title="Rate limiting" pointer>
+    <div class="step mk-card" data-s="wait" data-states="pending,1:wait,7:running,8:done">
+      <div class="mk-h head">
+        <Status />
+        <span class="kic mk-kic" data-tone="plan"><Icon name="list" size={11} /></span>
+        <span class="title">Plan</span>
+        <span class="mk-spacer"></span>
+        <span class="mk-badge wait w">Has questions</span>
+        <span class="mk-badge run r">Round 2</span>
+        <span class="mk-badge ok d">Settled</span>
+      </div>
+
+      <div class="panel" data-s="on" data-states="off,1:on,7:off">
+        <p class="ask">
+          <Icon name="help" size={12} />
+          <b>Claude API has questions</b>
+          <span class="faint">Pick an answer to go to the next one</span>
+        </p>
+
+        <div class="q" data-s="off" data-states="on,3:off">
+          <p class="count faint">Question 1 of 2 <i class="qdot on"></i><i class="qdot"></i></p>
+          <p class="text">Where should the request counts live?</p>
+          {
+            q1.map((o, i) => (
+              <div
+                class:list={['opt', { picked: i === 1 }]}
+                data-point={i === 1 ? '2' : undefined}
+                data-s={i === 0 ? 'marked' : 'idle'}
+                data-states={i === 0 ? 'marked,2:idle' : i === 1 ? 'idle,2:marked' : undefined}
+              >
+                <span class="key mk-mono">{i + 1}</span>
+                <span>{o}</span>
+                {i === 0 && <span class="mk-badge accent sug">Suggested</span>}
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="q" data-s="on" data-states="off,3:on">
+          <p class="count faint">Question 2 of 2 <i class="qdot on"></i><i class="qdot on"></i></p>
+          <p class="text">What does a client get when it is over the limit?</p>
+          {
+            q2.map((o, i) => (
+              <div class="opt" data-s="idle" data-states={i === 0 ? 'marked,4:idle' : undefined}>
+                <span class="key mk-mono">{i + 1}</span>
+                <span>{o}</span>
+                {i === 0 && <span class="mk-badge accent sug">Suggested</span>}
+              </div>
+            ))
+          }
+          <div class="opt" data-point="4" data-s="marked" data-states="idle,4:marked">
+            <span class="key"><Icon name="edit" size={10} /></span>
+            <span>Other: write your own answer</span>
+          </div>
+          <div class="other mk-input" data-s="shown" data-states="hidden,5:shown">
+            <span data-type-at="5" data-type-ms="1700">429 with Retry-After and the quota left</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <span class="mk-btn ghost">Stop run</span>
+          <span class="mk-spacer"></span>
+          <span class="mk-btn ghost">Use all suggested</span>
+          <span class="mk-btn primary send" data-point="6"><Icon name="send" size={10} /> Send answers</span>
+        </div>
+      </div>
+
+      <p class="sent faint" data-s="off" data-states="off,7:on,8:off">
+        <i class="mk-st"><i class="i-running" style="display:block"></i></i>
+        2 answers sent · the model goes on with them
+      </p>
+
+      <div class="settled" data-s="off" data-states="off,8:on">
+        <p><span class="mk-label">Settled</span></p>
+        <p>Counts live in Redis, shared by every instance <span class="faint">(your pick)</span></p>
+        <p>Over the limit: 429 with Retry-After and the quota left <span class="faint">(your words)</span></p>
+      </div>
+    </div>
+  </AppWindow>
+</div>
+
+<style>
+  .qm :global(.mk-main) {
+    min-height: 19rem;
+  }
+
+  .step {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.7rem 0.8rem;
+    transition:
+      opacity 350ms var(--ease),
+      transform 450ms var(--ease-out),
+      border-color var(--dur-slow) var(--ease);
+  }
+
+  .step[data-s='pending'] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .step[data-s='wait'] {
+    border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+  }
+
+  .title {
+    font-weight: var(--weight-strong);
+  }
+
+  .head .w,
+  .head .r,
+  .head .d {
+    display: none;
+  }
+
+  [data-s='wait'] > .head .w,
+  [data-s='running'] > .head .r,
+  [data-s='done'] > .head .d {
+    display: inline-flex;
+  }
+
+  .panel,
+  .q {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .panel {
+    padding: 0.55rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--warning) 30%, var(--border));
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--warning-soft) 35%, var(--bg-elevated));
+  }
+
+  .sent {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    font-size: var(--mk-small);
+  }
+
+  .sent[data-s='off'],
+  .panel[data-s='off'],
+  .q[data-s='off'],
+  .other[data-s='hidden'],
+  .settled[data-s='off'] {
+    display: none;
+  }
+
+  .panel p,
+  .settled p {
+    margin: 0;
+  }
+
+  .ask {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    color: var(--text);
+  }
+
+  .ask .faint,
+  .count {
+    font-size: var(--mk-tiny);
+  }
+
+  .count {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .qdot {
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+
+  .qdot.on {
+    background: var(--accent);
+  }
+
+  .text {
+    font-weight: var(--weight-strong);
+  }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 1.6rem;
+    padding: 0.2rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    transition:
+      border-color var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease);
+  }
+
+  .opt[data-s='marked'] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+
+  .key {
+    display: inline-grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: var(--mk-tiny);
+  }
+
+  .sug {
+    margin-left: auto;
+  }
+
+  .other {
+    min-height: 1.6rem;
+    font-size: var(--mk-small);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .settled {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: var(--radius);
+    background: var(--code-bg);
+  }
+
+  .qm.is-anim.s2:not(.s3) [data-point='2'],
+  .qm.is-anim.s4:not(.s5) [data-point='4'],
+  .qm.is-anim.s6:not(.s7) .send {
+    transform: scale(0.97);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .qm.is-anim.s7 :global(.mk-pointer) {
+    opacity: 0;
+  }
+
+  @media (max-width: 40rem) {
+    .ask .faint,
+    .actions .ghost:nth-child(3) {
+      display: none;
+    }
+  }
+</style>
