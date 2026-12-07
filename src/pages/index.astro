@@ -52,6 +52,7 @@ const providers = [
   { name: 'OpenAI-compatible', note: 'OpenAI, OpenRouter…' },
   { name: 'Local models', note: 'Ollama, LM Studio' },
   { name: 'Any CLI', note: 'custom entry' },
+  { name: 'ACP agents', note: 'Agent Client Protocol' },
 ];
 
 const privacy: { icon: IconName; title: string; text: string }[] = [
@@ -201,11 +202,12 @@ const shortcuts = [
           'Gates before a step or after it, with <strong>Reject &amp; retry</strong> that passes your feedback on',
           'Command steps run the literal text, never templated, and pause unless you trust the factory',
           'Proposed files are written only after a create or overwrite confirmation',
+          'A step can <strong>ask you instead of guessing</strong>: one question at a time, with the model’s suggestion marked and <strong>Other</strong> for your own words',
         ]}
       >
         <p>
           Forgeloop stops where it matters. You see the plan before code is written, the command before it runs and the
-          diff before a file changes.
+          diff before a file changes. When a step is unsure, it asks, and you answer in a few clicks.
         </p>
         <GateMock slot="mock" />
       </Feature>
@@ -216,8 +218,8 @@ const shortcuts = [
         overline="Any model, the right one per step"
         title="A strong model to plan and review, a fast one for docs"
         points={[
-          '<strong>Apply recommended</strong> picks the best-fitting model per step kind across every provider you have ready',
-          'Set it app-wide in Settings → Models, or per factory',
+          'A <strong>preset</strong> (Economy, Balanced, Quality, or one you save) sets how demanding each step is and which provider and model each level uses',
+          'One preset can mix every provider you have connected; rename the three levels or add your own in Settings → Models',
           'CLI providers can edit the project directly on runs you start yourself',
         ]}
       >
