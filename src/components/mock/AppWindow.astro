@@ -5,26 +5,49 @@ import '../../styles/mock.css';
 import Icon from '../Icon.astro';
 import Logo from '../Logo.astro';
 
-type Nav = 'Factories' | 'Work' | 'History' | 'Templates' | 'Memory' | 'Settings';
+type Nav = 'Factories' | 'Work' | 'History' | 'Projects' | 'Templates' | 'Memory' | 'Settings';
+type IconName = Parameters<typeof Icon>[0]['name'];
+
+interface TreeFactory {
+  name: string;
+  /** The factory open in the main pane. */
+  on?: boolean;
+  /** A run is going: the pulsing dot, as in the app. */
+  live?: boolean;
+  pinned?: boolean;
+}
+
+interface TreeProject {
+  name: string;
+  /** Expanded: its factories show nested under it. */
+  open?: boolean;
+  factories?: TreeFactory[];
+}
 
 interface Props {
   title: string;
   sidebar?: boolean;
   active?: Nav;
-  /** Factory list in the sidebar; the first one marked live shows the running dot. */
-  factories?: { name: string; on?: boolean; live?: boolean }[];
+  /** The sidebar's project tree. Every factory belongs to one project, so there is no flat list. */
+  projects?: TreeProject[];
+  /** Count shown on the "Archived" row at the bottom of the tree. */
+  archived?: number;
   class?: string;
   /** Adds the animated pointer; targets are marked with data-point (see scripts/mocks.ts). */
   pointer?: boolean;
 }
 
-const { title, sidebar = false, active = 'Factories', factories = [], class: className, pointer = false } = Astro.props;
-const nav: { label: Nav; icon: Parameters<typeof Icon>[0]['name'] }[] = [
-  { label: 'Factories', icon: 'flow' },
+const { title, sidebar = false, active = 'Factories', projects = [], archived = 0, class: className, pointer = false } = Astro.props;
+// Same order and icons as the app's sidebar: two groups, then the project tree, then Settings.
+const navTop: { label: Nav; icon: IconName }[] = [
+  { label: 'Factories', icon: 'layers' },
   { label: 'Work', icon: 'inbox' },
   { label: 'History', icon: 'history' },
+];
+const navMore: { label: Nav; icon: IconName }[] = [
+  { label: 'Projects', icon: 'folder' },
   { label: 'Templates', icon: 'grid' },
-  { label: 'Memory', icon: 'bookmark' },
+  { label: 'Memory', icon: 'database' },
 ];
 ---
 
@@ -46,19 +69,54 @@ const nav: { label: Nav; icon: Parameters<typeof Icon>[0]['name'] }[] = [
             Search or run…
             <kbd>Ctrl K</kbd>
           </div>
-          {nav.map((n) => (
+          {navTop.map((n) => (
             <div class:list={['mk-snav', { on: n.label === active }]}>
               <Icon name={n.icon} size={12} />
               {n.label}
             </div>
           ))}
-          {factories.length > 0 && <div class="mk-shead">Factories</div>}
-          {factories.map((f) => (
-            <div class:list={['mk-sitem', { on: f.on }]}>
-              <span>{f.name}</span>
-              {f.live && <span class="mk-live" />}
+          <div class="mk-ssep" />
+          {navMore.map((n) => (
+            <div class:list={['mk-snav', { on: n.label === active }]}>
+              <Icon name={n.icon} size={12} />
+              {n.label}
             </div>
           ))}
+          {projects.length > 0 && (
+            <div class="mk-shead">
+              Projects
+              <span class="mk-shead-actions">
+                <Icon name="folder" size={10} />
+                <Icon name="plus" size={10} />
+              </span>
+            </div>
+          )}
+          {projects.map((p) => (
+            <div class="mk-proj">
+              <div class="mk-prow">
+                <Icon name={p.open ? 'chevronDown' : 'chevronRight'} size={10} />
+                <Icon name="folder" size={11} />
+                <span>{p.name}</span>
+              </div>
+              {p.open &&
+                (p.factories ?? []).map((f) => (
+                  <div class:list={['mk-sitem', { on: f.on }]}>
+                    <span class="mk-sname">
+                      {f.pinned && <Icon name="pin" size={9} />}
+                      {f.name}
+                    </span>
+                    {f.live && <span class="mk-live" />}
+                  </div>
+                ))}
+            </div>
+          ))}
+          {archived > 0 && <div class="mk-sarch">Archived ({archived})</div>}
+          <div class="mk-sfoot">
+            <div class:list={['mk-snav', { on: active === 'Settings' }]}>
+              <Icon name="sliders" size={12} />
+              Settings
+            </div>
+          </div>
         </div>
       )
     }

@@ -15,6 +15,7 @@ import BudgetMock from '../components/mock/BudgetMock.astro';
 import ContextMock from '../components/mock/ContextMock.astro';
 import PaletteMock from '../components/mock/PaletteMock.astro';
 import TemplatesMock from '../components/mock/TemplatesMock.astro';
+import ProjectMock from '../components/mock/ProjectMock.astro';
 import QuestionsMock from '../components/mock/QuestionsMock.astro';
 import DeviceMock from '../components/mock/DeviceMock.astro';
 import AgentMock from '../components/mock/AgentMock.astro';
@@ -41,8 +42,10 @@ const building: { icon: IconName; title: string; text: string; tag?: string }[] 
   { icon: 'braces', title: 'Conditions', text: 'Skip a step unless a previous output contains, lacks or matches some text.' },
   { icon: 'refresh', title: 'Resume and retry with feedback', text: 'Resume from the failed step. Reject an output and the retry sees your feedback.' },
   { icon: 'git', title: 'Pull request step', text: 'Commits, pushes and opens a draft pull request, after showing you exactly what it will send.' },
-  { icon: 'branch', title: 'Own branch or worktree', text: 'A run can work on a new branch or in its own git worktree, so your checkout is never touched.' },
+  { icon: 'branch', title: 'Own branch or worktree', text: 'Set on the project: a run can work on a new branch or in its own git worktree, so your checkout is never touched.' },
   { icon: 'clock', title: 'Schedules', text: 'Run a factory on a schedule while the app is open. Missed slots are skipped, never replayed.' },
+  { icon: 'folder', title: 'Projects', text: 'Every factory belongs to one project, which owns the folder, the files the model sees and where a run works.', tag: 'New' },
+  { icon: 'archive', title: 'Archive and clean up', text: 'Archive and restore projects, factories and runs, or clear out old runs in bulk. Nothing active is touched.', tag: 'New' },
   { icon: 'help', title: 'Asks instead of guessing', text: 'A step can stop with questions and suggested answers. Your picks go back to the model.', tag: 'New' },
   { icon: 'phone', title: 'Device steps', text: 'Install, launch, test and screenshot your app on an Android emulator or iOS simulator, after you approve.', tag: 'New' },
   { icon: 'download', title: 'Updates itself', text: 'Looks for a new release at launch and once a day, checks it, and never restarts during a run.', tag: 'New' },
@@ -74,7 +77,9 @@ const shortcuts = [
   { keys: ['Ctrl/⌘', 'K'], what: 'Command palette' },
   { keys: ['Ctrl/⌘', 'Enter'], what: 'Run the current factory' },
   { keys: ['Ctrl/⌘', 'N'], what: 'New factory' },
-  { keys: ['Ctrl/⌘', '1…6'], what: 'Jump between pages' },
+  { keys: ['Ctrl/⌘', '1…7'], what: 'Jump between pages' },
+  { keys: ['Ctrl/⌘', 'B'], what: 'Collapse the sidebar' },
+  { keys: ['Alt', '↑ ↓'], what: 'Move the focused step' },
   { keys: ['/'], what: 'Focus search' },
   { keys: ['?'], what: 'Shortcut cheat sheet' },
 ];
@@ -144,7 +149,7 @@ const shortcuts = [
       <ol class="loop-steps">
         <li data-reveal>
           <span class="n mono">01</span>
-          <h3>Add steps</h3>
+          <h3>Pick a project, add steps</h3>
           <p>Model steps, commands and device steps, each on the level or model it needs.</p>
         </li>
         <li data-reveal style="--i: 1">
@@ -218,8 +223,25 @@ const shortcuts = [
       </Feature>
 
       <Feature
-        id="questions"
+        id="projects"
         flip
+        overline="Projects"
+        title="One project, many factories"
+        points={[
+          'The project owns the folder, the files the model sees and where a run works: on the project folder, a new branch or its own worktree',
+          'Every factory belongs to one project, chosen when you create it; copy it to another project when you need to',
+          'Archive and restore projects, factories and runs, or clean up old runs in bulk; nothing that is running is touched',
+        ]}
+      >
+        <p>
+          Add a folder once and set it up once. The sidebar groups your factories under their project, so a run always
+          knows where it works and what the model may read.
+        </p>
+        <ProjectMock slot="mock" />
+      </Feature>
+
+      <Feature
+        id="questions"
         overline="Asks instead of guessing"
         title="Questions with suggested answers, one at a time"
         points={[
@@ -237,6 +259,7 @@ const shortcuts = [
 
       <Feature
         id="models"
+        flip
         overline="Any model, the right one per step"
         title="A strong model to plan and review, a fast one for docs"
         points={[
@@ -254,7 +277,6 @@ const shortcuts = [
 
       <Feature
         id="devices"
-        flip
         overline="Tests on a device"
         title="Run your app on an Android emulator or iOS simulator"
         points={[
@@ -272,6 +294,7 @@ const shortcuts = [
 
       <Feature
         id="agents"
+        flip
         overline="Agents on your terms"
         title="Bring an agent that speaks ACP, keep the rules you set"
         points={[
@@ -289,7 +312,6 @@ const shortcuts = [
 
       <Feature
         id="git"
-        flip
         overline="Git-aware"
         title="Real diffs, real commits, a draft pull request when you say so"
         points={[
@@ -307,6 +329,7 @@ const shortcuts = [
 
       <Feature
         id="work"
+        flip
         overline="GitHub & Notion · opt-in"
         title="Start from the work item, send back only what you previewed"
         points={[
@@ -324,7 +347,6 @@ const shortcuts = [
 
       <Feature
         id="history"
-        flip
         overline="Remember everything"
         title="Every run, frozen: prompts, outputs, cost and a gap-free audit log"
         points={[
@@ -342,6 +364,7 @@ const shortcuts = [
 
       <Feature
         id="budgets"
+        flip
         overline="Budgets"
         title="Know the cost before it happens"
         points={[
@@ -356,7 +379,6 @@ const shortcuts = [
 
       <Feature
         id="context"
-        flip
         overline="Context you can see"
         title="Exactly which files the model receives, and why the rest do not"
         points={[
@@ -374,6 +396,7 @@ const shortcuts = [
 
       <Feature
         id="templates"
+        flip
         overline="Start fast"
         title="Templates for the everyday, or describe a goal and get steps"
         points={[
@@ -386,7 +409,7 @@ const shortcuts = [
         <TemplatesMock slot="mock" />
       </Feature>
 
-      <Feature id="keyboard" flip overline="Keyboard-first" title="Every action, factory, run and page is a few keys away">
+      <Feature id="keyboard" overline="Keyboard-first" title="Every action, factory, run and page is a few keys away">
         <p>
           A command palette, shortcuts everywhere and a cheat sheet one keystroke away. Dark by default, light when you
           want it.

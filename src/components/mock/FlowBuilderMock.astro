@@ -1,6 +1,7 @@
 ---
 // Setting up a whole factory, then running it. A pointer picks each step kind from the palette, the step lands in
-// the flow, the inspector on the right shows how it is configured, and finally Run walks the flow to the gate.
+// the flow, its settings open inside the step card (the app has no side inspector), and finally Run walks the flow
+// to the gate.
 // The markup is the finished frame; scripts/mocks.ts plays the timeline (marks below) over it.
 import AppWindow from './AppWindow.astro';
 import Status from './Status.astro';
@@ -22,14 +23,20 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
 ---
 
 <div class="fb" data-mock data-at={marks} data-loop="27000" aria-hidden="true">
-  <AppWindow title="Feature builder · Design" pointer>
+  <AppWindow title="Feature builder" pointer>
     <div class="top">
+      <span class="crumb faint">Factories /</span>
       <span class="mk-h1">Feature builder</span>
+      <span class="saved faint"><Icon name="check" size={10} /> Saved</span>
       <span class="badge" data-s="done" data-states="draft,14:run,19:wait,20:run,21:done">
         <span class="mk-badge b-draft">Draft</span>
-        <span class="mk-badge run b-run"><Icon name="play" size={10} /> Running</span>
-        <span class="mk-badge wait b-wait"><Icon name="clock" size={10} /> Awaiting you</span>
-        <span class="mk-badge ok b-done"><Icon name="check" size={10} /> Succeeded</span>
+        <span class="mk-pill run b-run"><i class="mk-pspin"></i> Running</span>
+        <span class="mk-pill wait b-wait"><Icon name="pause" size={11} /> Awaiting you</span>
+        <span class="mk-pill ok b-done"><Icon name="checkCircle" size={11} /> Succeeded</span>
+      </span>
+      <span class="live mk-mono" data-s="off" data-states="off,14:on">
+        <span data-count-at="14" data-count-ms="7200" data-to="37.2" data-decimals="1" data-suffix="k">37.2k</span> tokens ·
+        <span data-count-at="14" data-count-ms="7200" data-to="0.284" data-decimals="3" data-prefix="$">$0.284</span>
       </span>
       <span class="mk-spacer"></span>
       <span class="mk-btn primary runbtn" data-point="13" data-s="idle" data-states="idle,14:press,15:idle">
@@ -37,9 +44,17 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
       </span>
     </div>
 
+
+    <div class="tabs">
+      <span class="tab">Task</span><span class="tab on">Steps</span><span class="tab">Model strategy</span><span class="tab">Skills</span>
+      <span class="mk-spacer"></span>
+      <span class="seg view"><span class="on">Steps</span><span>Flow</span></span>
+      <span class="mk-btn"><Icon name="sparkles" size={11} /> Add steps with AI</span>
+    </div>
+
     <div class="cols">
       <div class="palette">
-        <div class="mk-label">Add a step</div>
+        <div class="mk-label">Add step</div>
         {
           palette.map((p) => (
             <div class="pal" data-point={p.point} data-s="idle" data-states={p.states}>
@@ -60,6 +75,14 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
             <span class="kind">Plan</span>
             <span class="chip m">Most capable · Claude API</span>
           </div>
+          <div class="body" data-s="off" data-states="off,2:on,4:off"><div class="bin">
+          <div class="lab">Model</div>
+          <div class="field sel"><span>Most capable · Claude API</span><Icon name="chevronDown" size={11} /></div>
+          <div class="lab">Prompt</div>
+          <div class="field ta mk-mono"><span data-type-at="2" data-type-ms="1500">{'Plan the change for {{input}}'}</span></div>
+        <div class="lab">Questions</div>
+            <div class="field sel"><span>May ask me</span><Icon name="chevronDown" size={11} /></div>
+          </div></div>
         </li>
 
         <li class="step" data-s="on" data-states="off,4:on">
@@ -70,6 +93,12 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
             <span class="kind">Generate</span>
             <span class="chip m">Balanced · Codex CLI</span>
           </div>
+          <div class="body" data-s="off" data-states="off,4:on,6:off"><div class="bin">
+          <div class="lab">Model</div>
+          <div class="field sel"><span>Balanced · Codex CLI</span><Icon name="chevronDown" size={11} /></div>
+          <div class="lab">Prompt</div>
+          <div class="field ta mk-mono"><span data-type-at="4" data-type-ms="1500">{'Implement {{previous}}'}</span></div>
+        </div></div>
         </li>
 
         <li class="step" data-s="on" data-states="off,6:on">
@@ -80,6 +109,12 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
             <span class="kind">Command</span>
             <span class="chip">asks first</span>
           </div>
+          <div class="body" data-s="off" data-states="off,6:on,8:off"><div class="bin">
+          <div class="lab">Command</div>
+          <div class="field mk-mono">npm test</div>
+          <div class="toggle"><span class="sw"></span><span>Ask before running</span></div>
+          <p class="hint">Run exactly as written, never templated. Where it runs is set on the project.</p>
+        </div></div>
         </li>
 
         <li class="step loop" data-s="on" data-states="off,8:on">
@@ -89,6 +124,13 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
             <span class="nm">Review ↔ refine</span>
             <span class="chip">stop on LGTM · max 3</span>
           </div>
+          <div class="body" data-s="off" data-states="off,8:on,10:off"><div class="bin">
+          <div class="lab">Stop phrase</div>
+          <div class="field mk-mono"><span data-type-at="8" data-type-ms="700">LGTM</span></div>
+          <div class="lab">Max iterations</div>
+          <div class="field mk-mono">3</div>
+          <p class="hint">Repeats Review and Refine until the phrase appears.</p>
+        </div></div>
           <div class="kids">
             <div class="row kid" data-s="done" data-states="idle,17:running,18:done">
               <Status />
@@ -113,6 +155,11 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
             <span class="kind">after the step</span>
             <span class="mk-btn primary ap" data-point="19">Approve</span>
           </div>
+          <div class="body" data-s="off" data-states="off,10:on,12:off"><div class="bin">
+          <div class="lab">Gate</div>
+          <div class="seg"><span>Check prompt first</span><span class="on">Check output after</span></div>
+          <p class="hint">Approve or edit the output before the next step.</p>
+        </div></div>
         </li>
 
         <li class="step" data-s="on" data-states="off,12:on">
@@ -122,66 +169,14 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
             <span class="nm">Open draft pull request</span>
             <span class="kind">preview first</span>
           </div>
-        </li>
-      </ol>
-
-      <aside class="insp mk-card">
-        <section class="panel" data-s="off" data-states="off,2:on,4:off">
-          <header><span class="ic" data-tone="plan"><Icon name="list" size={12} /></span><b>Plan</b><span class="tag">Model step</span></header>
-          <div class="lab">Model</div>
-          <div class="field sel"><span>Most capable · Claude API</span><Icon name="chevronDown" size={11} /></div>
-          <div class="lab">Prompt</div>
-          <div class="field ta mk-mono"><span data-type-at="2" data-type-ms="1500">{'Plan the change for {{input}}'}</span></div>
-        </section>
-
-        <section class="panel" data-s="off" data-states="off,4:on,6:off">
-          <header><span class="ic" data-tone="generate"><Icon name="sparkles" size={12} /></span><b>Implement</b><span class="tag">Model step</span></header>
-          <div class="lab">Model</div>
-          <div class="field sel"><span>Balanced · Codex CLI</span><Icon name="chevronDown" size={11} /></div>
-          <div class="lab">Prompt</div>
-          <div class="field ta mk-mono"><span data-type-at="4" data-type-ms="1500">{'Implement {{previous}}'}</span></div>
-        </section>
-
-        <section class="panel" data-s="off" data-states="off,6:on,8:off">
-          <header><span class="ic" data-tone="machine"><Icon name="terminal" size={12} /></span><b>npm test</b><span class="tag">Command</span></header>
-          <div class="lab">Runs in the project folder</div>
-          <div class="field mk-mono">npm test</div>
-          <div class="toggle"><span class="sw"></span><span>Ask before running</span></div>
-          <p class="hint">The text is run exactly as written, never templated.</p>
-        </section>
-
-        <section class="panel" data-s="off" data-states="off,8:on,10:off">
-          <header><span class="ic" data-tone="structure"><Icon name="loop" size={12} /></span><b>Review ↔ refine</b><span class="tag">Loop</span></header>
-          <div class="lab">Stop phrase</div>
-          <div class="field mk-mono"><span data-type-at="8" data-type-ms="700">LGTM</span></div>
-          <div class="lab">Max iterations</div>
-          <div class="field mk-mono">3</div>
-          <p class="hint">Repeats Review and Refine until the phrase appears.</p>
-        </section>
-
-        <section class="panel" data-s="off" data-states="off,10:on,12:off">
-          <header><span class="ic gate"><Icon name="diamond" size={12} /></span><b>You approve</b><span class="tag">Gate</span></header>
-          <div class="lab">Pause</div>
-          <div class="seg"><span>Before</span><span class="on">After the step</span></div>
-          <p class="hint">Approve or edit the output before the next step.</p>
-        </section>
-
-        <section class="panel" data-s="off" data-states="off,12:on,14:off">
-          <header><span class="ic" data-tone="pr"><Icon name="git" size={12} /></span><b>Pull request</b><span class="tag">Step</span></header>
+          <div class="body" data-s="off" data-states="off,12:on,14:off"><div class="bin">
           <div class="lab">Opens as</div>
           <div class="seg"><span class="on">Draft</span><span>Ready</span></div>
           <p class="hint">Shows the repository, branch, files and title first, and asks.</p>
-        </section>
+        </div></div>
+        </li>
+      </ol>
 
-        <section class="panel" data-s="on" data-states="off,14:on">
-          <header><span class="ic" data-tone="custom"><Icon name="gauge" size={12} /></span><b>Run</b><span class="tag">Live</span></header>
-          <div class="lab">Tokens</div>
-          <div class="big mk-mono"><span data-count-at="14" data-count-ms="7200" data-to="37.2" data-decimals="1" data-suffix="k">37.2k</span></div>
-          <div class="lab">Cost</div>
-          <div class="big mk-mono"><span data-count-at="14" data-count-ms="7200" data-to="0.284" data-decimals="3" data-prefix="$">$0.284</span></div>
-          <div class="bar mk-bar"><i></i></div>
-        </section>
-      </aside>
     </div>
 
     <div class="result" data-s="done" data-states="hidden,21:done">
@@ -237,9 +232,14 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
 
   .cols {
     display: grid;
-    grid-template-columns: 8.25rem minmax(0, 1fr) 12.5rem;
+    grid-template-columns: 8.25rem minmax(0, 1fr);
     gap: 0.9rem;
     align-items: start;
+  }
+
+  /* While it plays, a step's settings open and close; reserve the tallest state so the page below never jumps. */
+  .fb.is-anim .cols {
+    min-height: 30.5rem;
   }
 
   /* Palette */
@@ -374,8 +374,8 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
   }
 
   .row[data-s='wait'] {
-    border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
-    background: color-mix(in srgb, var(--warning-soft) 60%, var(--bg-elevated));
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    background: color-mix(in srgb, var(--accent-soft) 60%, var(--bg-elevated));
   }
 
   .ic {
@@ -452,34 +452,79 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
     min-height: 1.75rem;
   }
 
-  /* Inspector */
-  .insp {
+  /* A step's settings open inside its own card, as in the app (no side inspector). */
+  .body {
     display: grid;
-    min-height: 13.5rem;
-    padding: 0.7rem;
+    grid-template-rows: 1fr;
+    margin: -0.1rem 0.2rem 0 1.9rem;
+    transition:
+      grid-template-rows 350ms var(--ease-out),
+      opacity 300ms var(--ease);
   }
 
-  .panel {
-    grid-area: 1 / 1;
+  .body[data-s='off'] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  .bin {
     display: grid;
     align-content: start;
     gap: 0.3rem;
     min-width: 0;
-    transition:
-      opacity 300ms var(--ease),
-      transform 400ms var(--ease-out);
+    min-height: 0;
+    overflow: hidden;
+    padding: 0.1rem 0 0.2rem;
   }
 
-  .panel[data-s='off'] {
+  .crumb {
+    white-space: nowrap;
+  }
+
+  .saved {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: var(--mk-tiny);
+    white-space: nowrap;
+  }
+
+  .live {
+    color: var(--text-muted);
+    font-size: var(--mk-small);
+    white-space: nowrap;
+    transition: opacity 300ms var(--ease);
+  }
+
+  .live[data-s='off'] {
     opacity: 0;
-    transform: translateY(6px);
-    visibility: hidden;
   }
 
-  .panel header {
+  /* Underline tabs, like the app's factory editor. */
+  .tabs {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.9rem;
+    margin: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 0.35rem 0;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-size: var(--mk-small);
+    white-space: nowrap;
+  }
+
+  .tab.on {
+    border-bottom-color: var(--accent);
+    color: var(--text);
+  }
+
+  .tabs .view {
+    min-width: 6.5rem;
     margin-bottom: 0.2rem;
   }
 
@@ -573,30 +618,6 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
     line-height: 1.4;
   }
 
-  .big {
-    font-size: 1.25rem;
-    font-weight: var(--weight-strong);
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
-
-  .bar {
-    margin-top: 0.5rem;
-  }
-
-  .bar :global(i) {
-    transform: scaleX(0.284);
-  }
-
-  .fb.is-anim:not(.s14) .bar :global(i) {
-    transform: scaleX(0);
-    transition: none;
-  }
-
-  .fb.is-anim.s14 .bar :global(i) {
-    transition: transform 7.2s cubic-bezier(0.3, 0.2, 0.2, 1);
-  }
-
   .result {
     display: flex;
     align-items: center;
@@ -628,9 +649,6 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
       grid-template-columns: 8.25rem minmax(0, 1fr);
     }
 
-    .insp {
-      display: none;
-    }
   }
 
   @media (max-width: 40rem) {
@@ -644,8 +662,18 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
 
     .kind,
     .chip.m,
-    .runbtn kbd {
+    .runbtn kbd,
+    .crumb,
+    .saved,
+    .live,
+    .tabs .view,
+    .tabs .mk-btn {
       display: none;
+    }
+
+    .tabs {
+      gap: 0.7rem;
+      overflow: hidden;
     }
   }
 </style>

@@ -24,6 +24,7 @@ const proposed: { name: string; kind: string; icon: IconName; tone?: string }[] 
 
 <div class="tm" data-mock data-at="500,2400,3400,3800,4200,4600,5000" data-loop="10000" aria-hidden="true">
   <AppWindow title="Templates">
+    <div class="mk-label">For api · ready-made workflows</div>
     <div class="grid">
       {
         templates.map((t) => (
@@ -36,7 +37,7 @@ const proposed: { name: string; kind: string; icon: IconName; tone?: string }[] 
     </div>
 
     <div class="goal mk-card">
-      <div class="mk-label">Describe a goal</div>
+      <div class="mk-label">Set up with AI · What should the steps do?</div>
       <div class="mk-input">
         <Icon name="sparkles" size={12} class="spark" />
         <span data-type-at="1" data-type-ms="1700">Add a dark mode switch to the settings page</span>
@@ -56,6 +57,12 @@ const proposed: { name: string; kind: string; icon: IconName; tone?: string }[] 
           ))
         }
       </ol>
+      <div class="acts faint small" data-s="on" data-states="off,7:on">
+        <span class="mk-btn">Replace them</span>
+        <span class="mk-btn primary">Add to current</span>
+        <span class="mk-spacer"></span>
+        <span><Icon name="bookmark" size={10} /> Skills that fit: 2</span>
+      </div>
     </div>
   </AppWindow>
 </div>
@@ -102,6 +109,18 @@ const proposed: { name: string; kind: string; icon: IconName; tone?: string }[] 
 
   .thinking[data-s='off'] {
     display: none;
+  }
+
+  .acts {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+    transition: opacity 300ms var(--ease);
+  }
+
+  .acts[data-s='off'] {
+    opacity: 0;
   }
 
   .steps {

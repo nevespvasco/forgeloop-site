@@ -143,7 +143,16 @@
   color: var(--text);
 }
 
+.mk-side .mk-ssep {
+  height: 1px;
+  margin: 0.25rem 0.4rem;
+  background: var(--border);
+}
+
 .mk-side .mk-shead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin: 0.625rem 0.4rem 0.25rem;
   color: var(--text-faint);
   font-size: var(--mk-tiny);
@@ -151,25 +160,84 @@
   text-transform: uppercase;
 }
 
+.mk-side .mk-shead-actions {
+  display: inline-flex;
+  gap: 0.375rem;
+}
+
+/* The project tree: a project row, its factories nested below. */
+.mk-side .mk-prow {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.3rem;
+  color: var(--text);
+  font-weight: var(--weight-strong);
+  border-radius: var(--radius-sm);
+}
+
+.mk-side .mk-prow svg {
+  flex: none;
+  color: var(--text-faint);
+}
+
+.mk-side .mk-prow span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .mk-side .mk-sitem {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.2rem 0.4rem;
+  gap: 0.25rem;
+  padding: 0.2rem 0.4rem 0.2rem 1.45rem;
   color: var(--text-muted);
   border-radius: var(--radius-sm);
 }
 
+.mk-side .mk-sname {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mk-side .mk-sname svg {
+  flex: none;
+  color: var(--text-faint);
+}
+
 .mk-side .mk-sitem.on {
+  background: var(--bg-active);
   color: var(--text);
 }
 
+.mk-side .mk-sarch {
+  margin-top: 0.375rem;
+  padding: 0.2rem 0.4rem;
+  color: var(--text-faint);
+}
+
+.mk-side .mk-sfoot {
+  margin-top: 0.5rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--border);
+}
+
+/* A run is going: a small pulsing dot in the info colour, as in the app. */
 .mk-live {
+  flex: none;
   width: 0.4rem;
   height: 0.4rem;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  background: var(--info);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 22%, transparent);
 }
 
 /* Shared bits */
@@ -269,6 +337,42 @@
   color: var(--accent-strong);
 }
 
+/* A status, as the app shows it: icon and coloured text, no fill (ADR-0019). Facts stay in .mk-badge. */
+.mk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--mk-small);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.mk-pill.ok {
+  color: var(--success);
+}
+
+.mk-pill.run {
+  color: var(--info);
+}
+
+.mk-pill.wait {
+  color: var(--accent);
+}
+
+.mk-pill.bad {
+  color: var(--error);
+}
+
+.mk-pill .mk-pspin {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--info) 25%, transparent);
+  border-top-color: var(--info);
+  animation: mk-spin 800ms linear infinite;
+}
+
 .mk-mono {
   font-family: var(--font-mono);
   font-size: var(--mk-small);
@@ -345,7 +449,7 @@
 }
 
 .mk-st .i-wait {
-  color: var(--warning);
+  color: var(--accent);
 }
 
 .mk-st .i-fail {

@@ -1,10 +1,11 @@
 ---
 import AppWindow from './AppWindow.astro';
+import { tree } from './tree';
 import Icon from '../Icon.astro';
 ---
 
 <div class="pm" data-mock data-at="500,700,2000,2600,3200,3800,4600" data-loop="9000" aria-hidden="true">
-  <AppWindow title="Factories" sidebar active="Factories" factories={[{ name: 'Feature builder' }, { name: 'Test and fix loop' }]}>
+  <AppWindow title="Factories" sidebar active="Factories" projects={tree('Test and fix loop')} archived={2}>
     <div class="bg">
       <div class="mk-h1">Factories</div>
       <div class="ghost-grid">
