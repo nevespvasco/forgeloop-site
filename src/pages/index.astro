@@ -15,6 +15,9 @@ import BudgetMock from '../components/mock/BudgetMock.astro';
 import ContextMock from '../components/mock/ContextMock.astro';
 import PaletteMock from '../components/mock/PaletteMock.astro';
 import TemplatesMock from '../components/mock/TemplatesMock.astro';
+import QuestionsMock from '../components/mock/QuestionsMock.astro';
+import DeviceMock from '../components/mock/DeviceMock.astro';
+import AgentMock from '../components/mock/AgentMock.astro';
 import { SITE } from '../lib/site';
 import { links } from '../lib/links';
 import { getLatest, getChangelog } from '../lib/github';
@@ -32,14 +35,17 @@ const headlines = (newest?.groups.find((g) => g.kind === 'Added')?.items ?? [])
 
 const building: { icon: IconName; title: string; text: string; tag?: string }[] = [
   { icon: 'diamond', title: 'Approval gates', text: 'Pause before a step to approve the prompt, or after it to approve or edit the output.' },
-  { icon: 'loop', title: 'Review ↔ refine loops', text: 'Repeat a group of steps until a stop phrase appears or the iteration cap is hit.' },
+  { icon: 'loop', title: 'Review ↔ refine loops', text: 'Repeat a group of steps until a stop phrase appears or the cap is hit. Later passes can move up to the most capable level.' },
   { icon: 'terminal', title: 'Tests in the loop', text: 'Command steps run a literal shell command in the project, so generate → test → fix works end to end.' },
   { icon: 'fork', title: 'Parallel groups', text: 'Child steps run at the same time; their outputs are merged under headings.' },
   { icon: 'braces', title: 'Conditions', text: 'Skip a step unless a previous output contains, lacks or matches some text.' },
   { icon: 'refresh', title: 'Resume and retry with feedback', text: 'Resume from the failed step. Reject an output and the retry sees your feedback.' },
-  { icon: 'git', title: 'Pull request step', text: 'Commits, pushes and opens a draft pull request, after showing you exactly what it will send.', tag: 'New' },
-  { icon: 'branch', title: 'Own branch or worktree', text: 'A run can work on a new branch or in its own git worktree, so your checkout is never touched.', tag: 'New' },
+  { icon: 'git', title: 'Pull request step', text: 'Commits, pushes and opens a draft pull request, after showing you exactly what it will send.' },
+  { icon: 'branch', title: 'Own branch or worktree', text: 'A run can work on a new branch or in its own git worktree, so your checkout is never touched.' },
   { icon: 'clock', title: 'Schedules', text: 'Run a factory on a schedule while the app is open. Missed slots are skipped, never replayed.' },
+  { icon: 'help', title: 'Asks instead of guessing', text: 'A step can stop with questions and suggested answers. Your picks go back to the model.', tag: 'New' },
+  { icon: 'phone', title: 'Device steps', text: 'Install, launch, test and screenshot your app on an Android emulator or iOS simulator, after you approve.', tag: 'New' },
+  { icon: 'download', title: 'Updates itself', text: 'Looks for a new release at launch and once a day, checks it, and never restarts during a run.', tag: 'New' },
 ];
 
 const variables = ['{{input}}', '{{files}}', '{{diff}}', '{{item}}', '{{memory}}', '{{previous}}', '{{feedback}}'];
@@ -50,7 +56,7 @@ const providers = [
   { name: 'Codex CLI', note: 'preset' },
   { name: 'Gemini CLI', note: 'preset' },
   { name: 'OpenAI-compatible', note: 'OpenAI, OpenRouter…' },
-  { name: 'Local models', note: 'Ollama, LM Studio' },
+  { name: 'Local models', note: 'Ollama, LM Studio · detected' },
   { name: 'Any CLI', note: 'custom entry' },
   { name: 'ACP agents', note: 'Agent Client Protocol' },
 ];
@@ -58,7 +64,7 @@ const providers = [
 const privacy: { icon: IconName; title: string; text: string }[] = [
   { icon: 'cloud', title: 'No server, no account, no telemetry', text: 'Everything is stored in the app’s own folder on your machine.' },
   { icon: 'key', title: 'Keys in your OS keychain', text: 'Encrypted with the system keychain. They never reach the UI, logs or exports.' },
-  { icon: 'send', title: 'Only the endpoints you choose', text: 'The model endpoints you configure, plus GitHub and Notion if you switch them on.' },
+  { icon: 'send', title: 'Only the endpoints you choose', text: 'The model endpoints you configure, GitHub and Notion if you switch them on, and the app’s own update check, which you can switch off.' },
   { icon: 'upload', title: 'Clean exports', text: 'Workflow exports carry no secrets and no local paths, and imports never arrive trusted.' },
   { icon: 'shield', title: 'Hostile input stays hostile', text: 'Model output, imported files, skills and CI logs are treated as untrusted text, never as commands.' },
   { icon: 'lock', title: 'A hardened desktop shell', text: 'Context isolation, a sandboxed renderer, a strict content policy and no navigation.' },
@@ -139,7 +145,7 @@ const shortcuts = [
         <li data-reveal>
           <span class="n mono">01</span>
           <h3>Add steps</h3>
-          <p>Model steps and commands, each with its own provider and model.</p>
+          <p>Model steps, commands and device steps, each on the level or model it needs.</p>
         </li>
         <li data-reveal style="--i: 1">
           <span class="n mono">02</span>
@@ -202,19 +208,35 @@ const shortcuts = [
           'Gates before a step or after it, with <strong>Reject &amp; retry</strong> that passes your feedback on',
           'Command steps run the literal text, never templated, and pause unless you trust the factory',
           'Proposed files are written only after a create or overwrite confirmation',
-          'A step can <strong>ask you instead of guessing</strong>: one question at a time, with the model’s suggestion marked and <strong>Other</strong> for your own words',
         ]}
       >
         <p>
           Forgeloop stops where it matters. You see the plan before code is written, the command before it runs and the
-          diff before a file changes. When a step is unsure, it asks, and you answer in a few clicks.
+          diff before a file changes.
         </p>
         <GateMock slot="mock" />
       </Feature>
 
       <Feature
-        id="models"
+        id="questions"
         flip
+        overline="Asks instead of guessing"
+        title="Questions with suggested answers, one at a time"
+        points={[
+          'The model’s pick is marked: choose it, another option or <strong>Other</strong> for your own words, and the next question follows at once',
+          'Interview templates use it to settle a spec before any code; any model step can switch it on',
+          'A scheduled or CI run with nobody there takes the suggestions and says so in the history, or waits for you',
+        ]}
+      >
+        <p>
+          When a step needs a decision it cannot read from the task or the project, it asks. The app writes your answers
+          from the questions it stored, and no autonomy policy answers for you.
+        </p>
+        <QuestionsMock slot="mock" />
+      </Feature>
+
+      <Feature
+        id="models"
         overline="Any model, the right one per step"
         title="A strong model to plan and review, a fast one for docs"
         points={[
@@ -231,7 +253,43 @@ const shortcuts = [
       </Feature>
 
       <Feature
+        id="devices"
+        flip
+        overline="Tests on a device"
+        title="Run your app on an Android emulator or iOS simulator"
+        points={[
+          'Install, launch, open a link, run the UI tests (Gradle or <code>xcodebuild test</code>) and take a screenshot, each switched on by you',
+          'No commands to write: every action is a fixed program, and the approval lists it in plain words',
+          'Command steps can run against a browser, an emulator or a simulator too',
+        ]}
+      >
+        <p>
+          Forgeloop lists the emulators and simulators you already have, asks before it starts one, stops what it started
+          and keeps the screenshots with the run.
+        </p>
+        <DeviceMock slot="mock" />
+      </Feature>
+
+      <Feature
+        id="agents"
+        overline="Agents on your terms"
+        title="Bring an agent that speaks ACP, keep the rules you set"
+        points={[
+          'One autonomy policy decides what asks first: supervised by default, guarded or autonomous when you choose, never exported',
+          'Files the agent writes are staged for you to apply, credential files are refused and its commands stay inside the workspace',
+          'Steps can share one agent session, and an editor can run your factories through Forgeloop (off by default)',
+        ]}
+      >
+        <p>
+          Add any agent that speaks the Agent Client Protocol as a provider. Its tool calls, reasoning, live cost and
+          context use show on the step.
+        </p>
+        <AgentMock slot="mock" />
+      </Feature>
+
+      <Feature
         id="git"
+        flip
         overline="Git-aware"
         title="Real diffs, real commits, a draft pull request when you say so"
         points={[
@@ -249,7 +307,6 @@ const shortcuts = [
 
       <Feature
         id="work"
-        flip
         overline="GitHub & Notion · opt-in"
         title="Start from the work item, send back only what you previewed"
         points={[
@@ -267,6 +324,7 @@ const shortcuts = [
 
       <Feature
         id="history"
+        flip
         overline="Remember everything"
         title="Every run, frozen: prompts, outputs, cost and a gap-free audit log"
         points={[
@@ -284,7 +342,6 @@ const shortcuts = [
 
       <Feature
         id="budgets"
-        flip
         overline="Budgets"
         title="Know the cost before it happens"
         points={[
@@ -299,6 +356,7 @@ const shortcuts = [
 
       <Feature
         id="context"
+        flip
         overline="Context you can see"
         title="Exactly which files the model receives, and why the rest do not"
         points={[
@@ -316,20 +374,19 @@ const shortcuts = [
 
       <Feature
         id="templates"
-        flip
         overline="Start fast"
         title="Templates for the everyday, or describe a goal and get steps"
         points={[
-          'Features, refactors, debugging, code review, tests, docs, PR descriptions, test-and-fix and parallel review',
+          'Features, refactors, debugging, code review, tests, docs, PR descriptions, test-first, test-and-fix, parallel review and interviews',
           'Save any factory as your own template',
-          'Describe a goal and Forgeloop proposes the steps',
+          'Describe the task and Forgeloop proposes a setup (name, steps, a level per step, skills); you tick what to keep',
         ]}
       >
         <p>Go from an empty app to a working factory in a minute, then shape it to the way your team works.</p>
         <TemplatesMock slot="mock" />
       </Feature>
 
-      <Feature id="keyboard" overline="Keyboard-first" title="Every action, factory, run and page is a few keys away">
+      <Feature id="keyboard" flip overline="Keyboard-first" title="Every action, factory, run and page is a few keys away">
         <p>
           A command palette, shortcuts everywhere and a cheat sheet one keystroke away. Dark by default, light when you
           want it.
@@ -381,8 +438,9 @@ const shortcuts = [
         <span class="overline">Private by design</span>
         <h2 id="privacy-title">Your code and keys stay on your machine</h2>
         <p class="lead">
-          There is no Forgeloop server. The app contacts only the model endpoints you configure and, if you switch them
-          on, GitHub and Notion. It writes to them only after you confirm a preview.
+          There is no Forgeloop server. The app contacts only the model endpoints you configure, GitHub and Notion if you
+          switch them on, and its own release page to look for updates. It writes to GitHub and Notion only after you
+          confirm a preview.
         </p>
       </div>
       <ul class="privacy">

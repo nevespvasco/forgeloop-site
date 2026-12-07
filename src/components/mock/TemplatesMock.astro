@@ -9,15 +9,15 @@ const templates: { name: string; icon: IconName }[] = [
   { name: 'Code review', icon: 'eye' },
   { name: 'Tests', icon: 'checkCircle' },
   { name: 'Docs', icon: 'file' },
-  { name: 'PR description', icon: 'git' },
+  { name: 'Spec after an interview', icon: 'help' },
   { name: 'Test and fix loop', icon: 'loop' },
-  { name: 'Parallel review', icon: 'fork' },
+  { name: 'Build test-first', icon: 'refresh' },
 ];
-const proposed: { name: string; kind: string; icon: IconName }[] = [
-  { name: 'Plan the settings change', kind: 'Planner', icon: 'list' },
-  { name: 'Implement the toggle', kind: 'Generate', icon: 'sparkles' },
-  { name: 'npm test', kind: 'Command', icon: 'terminal' },
-  { name: 'Review ↔ refine', kind: 'Loop', icon: 'loop' },
+const proposed: { name: string; kind: string; icon: IconName; tone?: string }[] = [
+  { name: 'Plan the settings change', kind: 'Plan', icon: 'list', tone: 'plan' },
+  { name: 'Implement the toggle', kind: 'Generate', icon: 'sparkles', tone: 'generate' },
+  { name: 'npm test', kind: 'Command', icon: 'terminal', tone: 'machine' },
+  { name: 'Review ↔ refine', kind: 'Loop', icon: 'loop', tone: 'structure' },
   { name: 'Approve before applying', kind: 'Gate', icon: 'diamond' },
 ];
 ---
@@ -49,7 +49,7 @@ const proposed: { name: string; kind: string; icon: IconName }[] = [
           proposed.map((p, i) => (
             <li class="st" data-s="on" data-states={`off,${i + 3}:on`}>
               <span class="n mk-mono">{i + 1}</span>
-              <Icon name={p.icon} size={12} />
+              <span class="kd" data-tone={p.tone}><Icon name={p.icon} size={12} /></span>
               <span class="nm">{p.name}</span>
               <span class="k">{p.kind}</span>
             </li>

@@ -6,16 +6,17 @@ import Icon, { type IconName } from '../Icon.astro';
 interface Stage {
   name: string;
   kind: string;
+  tone?: string;
   model: string;
   states: string;
   icon?: IconName;
 }
 
 const stages: Stage[] = [
-  { name: 'Plan', kind: 'Planner', model: 'strong', states: 'pending,1:running,2:done' },
-  { name: 'Implement', kind: 'Generate', model: 'balanced', states: 'pending,2:running,3:done' },
-  { name: 'Test', kind: 'Command', model: 'npm test', states: 'pending,3:running,4:done', icon: 'terminal' },
-  { name: 'Review ↔ refine', kind: 'Loop', model: 'strong', states: 'pending,4:running,5:done', icon: 'loop' },
+  { name: 'Plan', kind: 'Plan', tone: 'plan', icon: 'list', model: 'Most capable', states: 'pending,1:running,2:done' },
+  { name: 'Implement', kind: 'Generate', tone: 'generate', icon: 'sparkles', model: 'Balanced', states: 'pending,2:running,3:done' },
+  { name: 'Test', kind: 'Command', tone: 'machine', model: 'npm test', states: 'pending,3:running,4:done', icon: 'terminal' },
+  { name: 'Review ↔ refine', kind: 'Loop', tone: 'structure', model: 'Most capable', states: 'pending,4:running,5:done', icon: 'loop' },
   { name: 'Approve', kind: 'Gate', model: 'you', states: 'pending,5:wait,7:done', icon: 'diamond' },
 ];
 
@@ -103,8 +104,8 @@ const review = `Looks good: the limiter is covered and 429s carry Retry-After. O
             <Status />
             <div class="stage-text">
               <span class="stage-name">{s.name}</span>
-              <span class="stage-kind">
-                {s.icon && <Icon name={s.icon} size={10} />}
+              <span class="stage-kind" data-tone={s.tone}>
+                {s.icon && <Icon name={s.icon} size={10} class="kind-ic" />}
                 {s.kind}
               </span>
               <span class="stage-model mk-mono">{s.model}</span>
@@ -256,6 +257,10 @@ const review = `Looks good: the limiter is covered and 429s carry Retry-After. O
     gap: 0.2rem;
     color: var(--text-faint);
     font-size: var(--mk-tiny);
+  }
+
+  .stage-kind :global(.kind-ic) {
+    color: var(--kind, var(--text-faint));
   }
 
   .stage-model {

@@ -466,3 +466,35 @@
     animation: none;
   }
 }
+
+/* Step kinds (the app's ADR-0050). An element with data-tone reads --kind and --kind-soft; the colour marks an icon or an
+   edge, never text, and the kind's name or icon is always there too. Same rule as the app's components.css. */
+.mk [data-tone] {
+  --kind: var(--text-muted);
+  --kind-soft: var(--bg-sunken);
+}
+.mk [data-tone]:not([data-tone='']) {
+  --kind-soft: color-mix(in srgb, var(--kind) 14%, transparent);
+}
+.mk [data-tone='plan'] { --kind: var(--kind-plan); }
+.mk [data-tone='generate'] { --kind: var(--kind-generate); }
+.mk [data-tone='review'] { --kind: var(--kind-review); }
+.mk [data-tone='refine'] { --kind: var(--kind-refine); }
+.mk [data-tone='test'] { --kind: var(--kind-test); }
+.mk [data-tone='document'] { --kind: var(--kind-document); }
+.mk [data-tone='custom'] { --kind: var(--kind-custom); }
+.mk [data-tone='structure'] { --kind: var(--kind-structure); }
+.mk [data-tone='machine'] { --kind: var(--kind-machine); }
+.mk [data-tone='pr'] { --kind: var(--kind-pr); }
+
+/* The icon tile of a step, tinted by its kind. */
+.mk-kic {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  border-radius: var(--radius);
+  background: var(--kind-soft, var(--bg-raised));
+  color: var(--kind, var(--text-muted));
+}

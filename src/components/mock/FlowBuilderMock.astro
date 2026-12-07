@@ -12,12 +12,12 @@ import Icon, { type IconName } from '../Icon.astro';
 // · 20 approved · 21 done.
 const marks = '300,1100,2900,3700,5300,6100,7500,8300,10000,10800,12000,12800,14000,14800,15900,16900,17800,18700,19600,20900,22000';
 
-const palette: { icon: IconName; label: string; point: string; states: string }[] = [
-  { icon: 'sparkles', label: 'Model step', point: '1,3', states: 'idle,2:press,3:idle,4:press,5:idle' },
-  { icon: 'terminal', label: 'Command', point: '5', states: 'idle,6:press,7:idle' },
-  { icon: 'loop', label: 'Loop', point: '7', states: 'idle,8:press,9:idle' },
+const palette: { icon: IconName; label: string; point: string; states: string; tone?: string }[] = [
+  { icon: 'sparkles', label: 'Model step', tone: 'generate', point: '1,3', states: 'idle,2:press,3:idle,4:press,5:idle' },
+  { icon: 'terminal', label: 'Command', tone: 'machine', point: '5', states: 'idle,6:press,7:idle' },
+  { icon: 'loop', label: 'Loop', tone: 'structure', point: '7', states: 'idle,8:press,9:idle' },
   { icon: 'diamond', label: 'Gate', point: '9', states: 'idle,10:press,11:idle' },
-  { icon: 'git', label: 'Pull request', point: '11', states: 'idle,12:press,13:idle' },
+  { icon: 'git', label: 'Pull request', tone: 'pr', point: '11', states: 'idle,12:press,13:idle' },
 ];
 ---
 
@@ -43,7 +43,7 @@ const palette: { icon: IconName; label: string; point: string; states: string }[
         {
           palette.map((p) => (
             <div class="pal" data-point={p.point} data-s="idle" data-states={p.states}>
-              <Icon name={p.icon} size={12} />
+              <span class="pic" data-tone={p.tone}><Icon name={p.icon} size={12} /></span>
               <span>{p.label}</span>
               <Icon name="plus" size={11} class="plus" />
             </div>
@@ -55,27 +55,27 @@ const palette: { icon: IconName; label: string; point: string; states: string }[
         <li class="step" data-s="on" data-states="off,2:on">
           <div class="row" data-s="done" data-states="idle,14:running,15:done">
             <Status />
-            <span class="ic"><Icon name="list" size={12} /></span>
+            <span class="ic" data-tone="plan"><Icon name="list" size={12} /></span>
             <span class="nm">Plan</span>
-            <span class="kind">Planner</span>
-            <span class="chip m">strong · Claude API</span>
+            <span class="kind">Plan</span>
+            <span class="chip m">Most capable · Claude API</span>
           </div>
         </li>
 
         <li class="step" data-s="on" data-states="off,4:on">
           <div class="row" data-s="done" data-states="idle,15:running,16:done">
             <Status />
-            <span class="ic"><Icon name="sparkles" size={12} /></span>
+            <span class="ic" data-tone="generate"><Icon name="sparkles" size={12} /></span>
             <span class="nm">Implement</span>
             <span class="kind">Generate</span>
-            <span class="chip m">balanced · Codex CLI</span>
+            <span class="chip m">Balanced · Codex CLI</span>
           </div>
         </li>
 
         <li class="step" data-s="on" data-states="off,6:on">
           <div class="row" data-s="done" data-states="idle,16:running,17:done">
             <Status />
-            <span class="ic"><Icon name="terminal" size={12} /></span>
+            <span class="ic" data-tone="machine"><Icon name="terminal" size={12} /></span>
             <span class="nm mk-mono">npm test</span>
             <span class="kind">Command</span>
             <span class="chip">asks first</span>
@@ -85,22 +85,22 @@ const palette: { icon: IconName; label: string; point: string; states: string }[
         <li class="step loop" data-s="on" data-states="off,8:on">
           <div class="row" data-s="done" data-states="idle,17:running,19:done">
             <Status />
-            <span class="ic"><Icon name="loop" size={12} /></span>
+            <span class="ic" data-tone="structure"><Icon name="loop" size={12} /></span>
             <span class="nm">Review ↔ refine</span>
             <span class="chip">stop on LGTM · max 3</span>
           </div>
           <div class="kids">
             <div class="row kid" data-s="done" data-states="idle,17:running,18:done">
               <Status />
-              <span class="ic"><Icon name="eye" size={11} /></span>
+              <span class="ic" data-tone="review"><Icon name="eye" size={11} /></span>
               <span class="nm">Review</span>
-              <span class="chip m">strong · Gemini CLI</span>
+              <span class="chip m">Most capable · Gemini CLI</span>
             </div>
             <div class="row kid" data-s="done" data-states="idle,18:running,19:done">
               <Status />
-              <span class="ic"><Icon name="edit" size={11} /></span>
+              <span class="ic" data-tone="refine"><Icon name="edit" size={11} /></span>
               <span class="nm">Refine</span>
-              <span class="chip m">balanced · Claude CLI</span>
+              <span class="chip m">Balanced · Claude CLI</span>
             </div>
           </div>
         </li>
@@ -118,7 +118,7 @@ const palette: { icon: IconName; label: string; point: string; states: string }[
         <li class="step" data-s="on" data-states="off,12:on">
           <div class="row" data-s="done" data-states="idle,20:running,21:done">
             <Status />
-            <span class="ic"><Icon name="git" size={12} /></span>
+            <span class="ic" data-tone="pr"><Icon name="git" size={12} /></span>
             <span class="nm">Open draft pull request</span>
             <span class="kind">preview first</span>
           </div>
@@ -127,23 +127,23 @@ const palette: { icon: IconName; label: string; point: string; states: string }[
 
       <aside class="insp mk-card">
         <section class="panel" data-s="off" data-states="off,2:on,4:off">
-          <header><span class="ic"><Icon name="list" size={12} /></span><b>Plan</b><span class="tag">Model step</span></header>
+          <header><span class="ic" data-tone="plan"><Icon name="list" size={12} /></span><b>Plan</b><span class="tag">Model step</span></header>
           <div class="lab">Model</div>
-          <div class="field sel"><span>strong · Claude API</span><Icon name="chevronDown" size={11} /></div>
+          <div class="field sel"><span>Most capable · Claude API</span><Icon name="chevronDown" size={11} /></div>
           <div class="lab">Prompt</div>
           <div class="field ta mk-mono"><span data-type-at="2" data-type-ms="1500">{'Plan the change for {{input}}'}</span></div>
         </section>
 
         <section class="panel" data-s="off" data-states="off,4:on,6:off">
-          <header><span class="ic"><Icon name="sparkles" size={12} /></span><b>Implement</b><span class="tag">Model step</span></header>
+          <header><span class="ic" data-tone="generate"><Icon name="sparkles" size={12} /></span><b>Implement</b><span class="tag">Model step</span></header>
           <div class="lab">Model</div>
-          <div class="field sel"><span>balanced · Codex CLI</span><Icon name="chevronDown" size={11} /></div>
+          <div class="field sel"><span>Balanced · Codex CLI</span><Icon name="chevronDown" size={11} /></div>
           <div class="lab">Prompt</div>
           <div class="field ta mk-mono"><span data-type-at="4" data-type-ms="1500">{'Implement {{previous}}'}</span></div>
         </section>
 
         <section class="panel" data-s="off" data-states="off,6:on,8:off">
-          <header><span class="ic"><Icon name="terminal" size={12} /></span><b>npm test</b><span class="tag">Command</span></header>
+          <header><span class="ic" data-tone="machine"><Icon name="terminal" size={12} /></span><b>npm test</b><span class="tag">Command</span></header>
           <div class="lab">Runs in the project folder</div>
           <div class="field mk-mono">npm test</div>
           <div class="toggle"><span class="sw"></span><span>Ask before running</span></div>
@@ -151,7 +151,7 @@ const palette: { icon: IconName; label: string; point: string; states: string }[
         </section>
 
         <section class="panel" data-s="off" data-states="off,8:on,10:off">
-          <header><span class="ic"><Icon name="loop" size={12} /></span><b>Review ↔ refine</b><span class="tag">Loop</span></header>
+          <header><span class="ic" data-tone="structure"><Icon name="loop" size={12} /></span><b>Review ↔ refine</b><span class="tag">Loop</span></header>
           <div class="lab">Stop phrase</div>
           <div class="field mk-mono"><span data-type-at="8" data-type-ms="700">LGTM</span></div>
           <div class="lab">Max iterations</div>
@@ -167,14 +167,14 @@ const palette: { icon: IconName; label: string; point: string; states: string }[
         </section>
 
         <section class="panel" data-s="off" data-states="off,12:on,14:off">
-          <header><span class="ic"><Icon name="git" size={12} /></span><b>Pull request</b><span class="tag">Step</span></header>
+          <header><span class="ic" data-tone="pr"><Icon name="git" size={12} /></span><b>Pull request</b><span class="tag">Step</span></header>
           <div class="lab">Opens as</div>
           <div class="seg"><span class="on">Draft</span><span>Ready</span></div>
           <p class="hint">Shows the repository, branch, files and title first, and asks.</p>
         </section>
 
         <section class="panel" data-s="on" data-states="off,14:on">
-          <header><span class="ic"><Icon name="gauge" size={12} /></span><b>Run</b><span class="tag">Live</span></header>
+          <header><span class="ic" data-tone="custom"><Icon name="gauge" size={12} /></span><b>Run</b><span class="tag">Live</span></header>
           <div class="lab">Tokens</div>
           <div class="big mk-mono"><span data-count-at="14" data-count-ms="7200" data-to="37.2" data-decimals="1" data-suffix="k">37.2k</span></div>
           <div class="lab">Cost</div>
@@ -385,8 +385,8 @@ const palette: { icon: IconName; label: string; point: string; states: string }[
     height: 1.4rem;
     flex: none;
     border-radius: var(--radius);
-    background: var(--bg-raised);
-    color: var(--text-muted);
+    background: var(--kind-soft, var(--bg-raised));
+    color: var(--kind, var(--text-muted));
   }
 
   .ic.gate {
@@ -397,6 +397,11 @@ const palette: { icon: IconName; label: string; point: string; states: string }[
     flex: none;
     font-weight: var(--weight-medium);
     white-space: nowrap;
+  }
+
+  .pic {
+    display: inline-flex;
+    color: var(--kind, var(--text-muted));
   }
 
   .kind {
