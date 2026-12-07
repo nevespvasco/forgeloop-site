@@ -2,33 +2,30 @@
 import AppWindow from './AppWindow.astro';
 import Icon from '../Icon.astro';
 
-// Tiers rather than model names: the shipped lists change with every release.
+// Levels rather than model names: the shipped lists change with every release. A preset can mix providers per level.
 const rows = [
-  { kind: 'Plan', from: 'Claude CLI', to: 'Claude API', tier: 'strong' },
-  { kind: 'Generate', from: 'Claude CLI', to: 'Codex CLI', tier: 'balanced' },
-  { kind: 'Review', from: 'Claude CLI', to: 'Gemini CLI', tier: 'strong' },
-  { kind: 'Test & fix', from: 'Claude CLI', to: 'Claude CLI', tier: 'balanced' },
-  { kind: 'Docs', from: 'Claude CLI', to: 'Local model', tier: 'fast' },
-  { kind: 'Summarize', from: 'Claude CLI', to: 'OpenAI API', tier: 'fast' },
+  { level: 'Most capable', from: 'Claude CLI', to: 'Claude API', tier: 'strong' },
+  { level: 'Balanced', from: 'Claude CLI', to: 'Codex CLI', tier: 'balanced' },
+  { level: 'Fast and cheap', from: 'Claude CLI', to: 'Local model', tier: 'fast' },
 ];
 ---
 
-<div class="mm" data-mock data-at="700,1500,2000,2400,2800,3200,3600,4200" data-loop="9000" aria-hidden="true">
+<div class="mm" data-mock data-at="700,1500,2000,2400,3200" data-loop="7000" aria-hidden="true">
   <AppWindow title="Settings · Models">
     <div class="mk-h">
       <span class="mk-h1">Model strategy</span>
       <span class="mk-spacer"></span>
       <span class="mk-btn primary rec"><Icon name="sparkles" size={11} /> Apply recommended…</span>
     </div>
-    <p class="faint hint">Which provider and model each kind of step uses. A factory can override it.</p>
+    <p class="faint hint">Which provider and model each level uses. A preset can mix every provider you have connected.</p>
     <div class="table mk-card">
       <div class="tr th">
-        <span>Step kind</span><span>Provider</span><span>Tier</span>
+        <span>Level</span><span>Provider</span>
       </div>
       {
         rows.map((r, i) => (
           <div class="tr" data-s="new" data-states={`old,${i + 2}:new`}>
-            <span class="kind">{r.kind}</span>
+            <span class={`kind t-${r.tier}`}>{r.level}</span>
             <span class="prov">
               <span class="chip old">
                 <Icon name="cpu" size={11} />
@@ -39,16 +36,12 @@ const rows = [
                 {r.to}
               </span>
             </span>
-            <span class="tier">
-              <span class="old faint">balanced</span>
-              <span class={`new t-${r.tier}`}>{r.tier}</span>
-            </span>
           </div>
         ))
       }
     </div>
     <div class="ready faint">
-      <span class="dot"></span> 5 providers ready · ties go to your default provider
+      <span class="dot"></span> 5 providers ready
     </div>
   </AppWindow>
 </div>
@@ -67,7 +60,7 @@ const rows = [
 
   .tr {
     display: grid;
-    grid-template-columns: 1fr 1.3fr 0.8fr;
+    grid-template-columns: 1fr 1.6fr;
     align-items: center;
     gap: 0.5rem;
     padding: 0.4rem 0.7rem;
@@ -97,11 +90,6 @@ const rows = [
     background: var(--bg-raised);
     font-size: var(--mk-small);
     white-space: nowrap;
-  }
-
-  .tier span {
-    font-family: var(--font-mono);
-    font-size: var(--mk-small);
   }
 
   .t-strong {
