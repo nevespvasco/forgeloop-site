@@ -10,8 +10,8 @@ import Icon, { type IconName } from '../Icon.astro';
 // Marks (ms): 1 pointer→Model step · 2 Plan added · 3 pointer · 4 Implement · 5 pointer→Command · 6 npm test
 // · 7 pointer→Loop · 8 loop added, stop phrase typed · 9 pointer→Gate · 10 gate added · 11 pointer→Pull request
 // · 12 PR step added · 13 pointer→Run · 14 run starts · 15–18 steps finish · 19 gate waits, pointer→Approve
-// · 20 approved · 21 done.
-const marks = '300,1100,2900,3700,5300,6100,7500,8300,10000,10800,12000,12800,14000,14800,15900,16900,17800,18700,19600,20900,22000';
+// · 20 approved · 21 done · 22 pointer→Flow, the steps become the graph · 23 the graph is read.
+const marks = '300,1100,2900,3700,5300,6100,7500,8300,10000,10800,12000,12800,14000,14800,15900,16900,17800,18700,19600,20900,22000,23600,26200';
 
 const palette: { icon: IconName; label: string; point: string; states: string; tone?: string }[] = [
   { icon: 'sparkles', label: 'Model step', tone: 'generate', point: '1,3', states: 'idle,2:press,3:idle,4:press,5:idle' },
@@ -22,7 +22,7 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
 ];
 ---
 
-<div class="fb" data-mock data-at={marks} data-loop="27000" aria-hidden="true">
+<div class="fb" data-mock data-at={marks} data-loop="30500" aria-hidden="true">
   <AppWindow title="Feature builder" pointer>
     <div class="top">
       <span class="crumb faint">Factories /</span>
@@ -48,7 +48,7 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
     <div class="tabs">
       <span class="tab">Task</span><span class="tab on">Steps</span><span class="tab">Model strategy</span><span class="tab">Skills</span>
       <span class="mk-spacer"></span>
-      <span class="seg view"><span class="on">Steps</span><span>Flow</span></span>
+      <span class="seg view" data-s="steps" data-states="steps,22:flow"><span class="v-steps">Steps</span><span class="v-flow" data-point="22">Flow</span></span>
       <span class="mk-btn"><Icon name="sparkles" size={11} /> Add steps with AI</span>
     </div>
 
@@ -66,6 +66,7 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
         }
       </div>
 
+      <div class="views">
       <ol class="flow">
         <li class="step" data-s="on" data-states="off,2:on">
           <div class="row" data-s="done" data-states="idle,14:running,15:done">
@@ -176,6 +177,32 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
         </div></div>
         </li>
       </ol>
+
+      <div class="graph" data-s="off" data-states="off,22:on">
+        <span class="gterm">Start</span>
+        <i class="gedge"></i>
+        <div class="gnode" data-tone="plan"><Icon name="list" size={12} /><span class="gt">Plan</span><span class="gs">Most capable · Claude API</span></div>
+        <i class="gedge"></i>
+        <div class="gnode" data-tone="generate"><Icon name="sparkles" size={12} /><span class="gt">Implement</span><span class="gs">Balanced · Codex CLI</span></div>
+        <i class="gedge"></i>
+        <div class="gnode" data-tone="machine"><Icon name="terminal" size={12} /><span class="gt mk-mono">npm test</span><span class="gs">Command · asks first</span></div>
+        <i class="gedge"></i>
+        <div class="gbox" data-tone="structure">
+          <div class="gbox-h"><span class="gt">Review ↔ refine</span><span class="gs">stop on LGTM · max 3</span></div>
+          <div class="gnode" data-tone="review"><Icon name="eye" size={12} /><span class="gt">Review</span><span class="gs">Most capable · Gemini CLI</span></div>
+          <i class="gedge"></i>
+          <div class="gnode" data-tone="refine"><Icon name="edit" size={12} /><span class="gt">Refine</span><span class="gs">Balanced · Claude CLI</span></div>
+          <span class="gback"><Icon name="loop" size={10} /> repeats until LGTM</span>
+        </div>
+        <i class="gedge"></i>
+        <div class="gbar"><Icon name="diamond" size={11} /> You approve · after the step</div>
+        <i class="gedge"></i>
+        <span class="gcond"><i></i> Runs only when tests pass</span>
+        <div class="gnode" data-tone="pr"><Icon name="git" size={12} /><span class="gt">Open draft pull request</span><span class="gs">preview first</span></div>
+        <i class="gedge"></i>
+        <span class="gterm">End</span>
+      </div>
+      </div>
 
     </div>
 
@@ -640,9 +667,188 @@ const palette: { icon: IconName; label: string; point: string; states: string; t
     transform: translateY(6px);
   }
 
-  .fb.is-anim.s21 .mk-pointer {
+  .fb.is-anim.s21:not(.s22) .mk-pointer,
+  .fb.is-anim.s23 .mk-pointer {
     opacity: 0;
   }
+
+  /* Steps and Flow share one cell; the switch swaps them. Without the script the steps are what shows. */
+  .views {
+    display: grid;
+    min-width: 0;
+  }
+
+  .views > * {
+    grid-area: 1 / 1;
+  }
+
+  .fb:not(.is-anim) .graph {
+    display: none;
+  }
+
+  .fb.is-anim .flow,
+  .fb.is-anim .graph {
+    transition: opacity 350ms var(--ease);
+  }
+
+  .fb.is-anim .graph:not([data-s='on']) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .fb.is-anim.s22 .flow {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .view[data-s='steps'] .v-steps {
+    background: var(--bg-raised);
+    color: var(--text);
+  }
+
+  .view[data-s='flow'] .v-steps {
+    background: none;
+    color: var(--text-faint);
+  }
+
+  .view[data-s='flow'] .v-flow {
+    background: var(--bg-raised);
+    color: var(--text);
+  }
+
+  /* The flow as a graph: kind-coloured stripes, a loop in its own box, and the condition diamond. */
+  .graph {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: 0.2rem 0 0.4rem;
+  }
+
+  .gterm {
+    padding: 0.1rem 0.8rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--bg-raised);
+    color: var(--text-muted);
+    font-size: var(--mk-tiny);
+  }
+
+  .gedge {
+    position: relative;
+    width: 1px;
+    height: 0.65rem;
+    background: var(--border-strong);
+  }
+
+  .gedge::after {
+    content: '';
+    position: absolute;
+    left: -3px;
+    bottom: -1px;
+    border: 3.5px solid transparent;
+    border-top: 5px solid var(--border-strong);
+    border-bottom: 0;
+  }
+
+  .gnode {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.5rem;
+    align-items: center;
+    width: min(15rem, 100%);
+    padding: 0.3rem 0.6rem 0.3rem 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+  }
+
+  .gnode::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--kind, var(--border-strong));
+  }
+
+  .gnode :global(svg) {
+    grid-row: 1 / 3;
+    color: var(--kind, var(--text-muted));
+  }
+
+  .gt {
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+
+  .gs {
+    color: var(--text-faint);
+    font-size: var(--mk-tiny);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .gbox {
+    display: grid;
+    justify-items: center;
+    gap: 0;
+    width: min(17rem, 100%);
+    padding: 0.35rem 0.5rem 0.45rem;
+    border: 1px solid color-mix(in srgb, var(--kind) 40%, var(--border));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--kind) 5%, transparent);
+  }
+
+  .gbox-h {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0 0.2rem 0.3rem;
+  }
+
+  .gbox .gnode {
+    width: 100%;
+  }
+
+  .gback {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.3rem;
+    color: var(--kind);
+    font-size: var(--mk-tiny);
+  }
+
+  .gbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.8rem;
+    border: 1px solid var(--accent-line);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    font-size: var(--mk-small);
+  }
+
+  .gcond {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.25rem;
+    color: var(--text-muted);
+    font-size: var(--mk-tiny);
+  }
+
+  .gcond i {
+    width: 0.55rem;
+    height: 0.55rem;
+    transform: rotate(45deg);
+    border: 1px solid var(--text-muted);
+  }
+
 
   @media (max-width: 62rem) {
     .cols {

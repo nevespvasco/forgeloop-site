@@ -1,20 +1,16 @@
 ---
 import AppWindow from './AppWindow.astro';
-import Status from './Status.astro';
+import MockStepRow from './MockStepRow.astro';
 import Icon from '../Icon.astro';
 ---
 
 <div class="gm" data-mock data-at="600,1700,2500,4300,5000,6400,7400,8200" data-loop="11500" aria-hidden="true">
   <AppWindow title="Migration planner" pointer>
     <div class="card mk-card" data-s="done" data-states="pending,1:wait,5:done">
-      <div class="mk-h head">
-        <Status />
-        <span class="title">Plan</span>
-        <span class="faint small">Gate after the step</span>
-        <span class="mk-spacer"></span>
+      <MockStepRow title="Plan" kind="Plan" tone="plan" icon="list" meta="Gate after the step · Most capable">
         <span class="mk-pill wait w"><Icon name="pause" size={11} /> Awaiting approval</span>
         <span class="mk-pill ok d"><Icon name="checkCircle" size={11} /> Approved with your edit</span>
-      </div>
+      </MockStepRow>
       <div class="body">
         <p>1. Add a nullable <code>archived_at</code> column</p>
         <p>2. Backfill from the audit table</p>
@@ -33,13 +29,10 @@ import Icon from '../Icon.astro';
     </div>
 
     <div class="card mk-card cmd" data-s="done" data-states="hidden,6:wait,8:done">
-      <div class="mk-h head">
-        <span class="term"><Icon name="terminal" size={13} /></span>
-        <span class="title">Command step wants to run</span>
-        <span class="mk-spacer"></span>
+      <MockStepRow title="Migrate" kind="Command" tone="machine" icon="terminal" meta="Asks first">
         <span class="mk-pill wait w"><Icon name="pause" size={11} /> Needs approval</span>
         <span class="mk-badge ok d">exit code: 0</span>
-      </div>
+      </MockStepRow>
       <pre class="line mk-mono">$ npx prisma migrate dev --name archived-at</pre>
       <div class="actions">
         <span class="faint small">Runs in ~/code/api · trusted factories skip this</span>
@@ -78,13 +71,13 @@ import Icon from '../Icon.astro';
     transform: translateY(8px);
   }
 
-  .head .w,
-  .head .d {
+  :global(.head) .w,
+  :global(.head) .d {
     display: none;
   }
 
-  [data-s='wait'] > .head .w,
-  [data-s='done'] > .head .d {
+  [data-s='wait'] > :global(.head) .w,
+  [data-s='done'] > :global(.head) .d {
     display: inline-flex;
   }
 
@@ -97,7 +90,7 @@ import Icon from '../Icon.astro';
   }
 
   @media (max-width: 40rem) {
-    .head .small {
+    :global(.head) .small {
       display: none;
     }
   }

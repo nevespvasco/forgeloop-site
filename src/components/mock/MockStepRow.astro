@@ -1,0 +1,30 @@
+---
+// The header of a step inside a run, as the app's timeline draws it: state marker, title, the step's kind (icon and
+// name in the kind's colour), then the state and the model, tokens and time at the tail. The state pills go in the
+// slot; the parent shows the one that matches its data-s (see mock.css, .mk-sr).
+import Status from './Status.astro';
+import Icon, { type IconName } from '../Icon.astro';
+
+interface Props {
+  title: string;
+  kind: string;
+  tone?: string;
+  icon?: IconName;
+  /** Model, tokens or time, shown small at the tail. */
+  meta?: string;
+}
+
+const { title, kind, tone, icon, meta } = Astro.props;
+---
+
+<div class="mk-h mk-sr head">
+  <Status />
+  <span class="mk-sr-title">{title}</span>
+  <span class="mk-sr-kind" data-tone={tone}>
+    {icon && <Icon name={icon} size={11} />}
+    {kind}
+  </span>
+  <span class="mk-spacer"></span>
+  <slot />
+  {meta && <span class="mk-sr-meta mk-mono">{meta}</span>}
+</div>

@@ -3,6 +3,7 @@
 // emulator and the screenshot is kept with the run. Finished frame: every action done and the screenshot shown.
 import AppWindow from './AppWindow.astro';
 import Status from './Status.astro';
+import MockStepRow from './MockStepRow.astro';
 import Icon from '../Icon.astro';
 
 // Marks (ms): 1 the step asks · 2 pointer→Approve · 3 boot · 4 install · 5 launch · 6 UI tests · 7 screenshot · 8 done.
@@ -20,15 +21,11 @@ const actions = [
 <div class="dm" data-mock data-at={marks} data-loop="12500" aria-hidden="true">
   <AppWindow title="Checkout flow" pointer>
     <div class="step mk-card" data-s="done" data-states="pending,1:wait,3:running,8:done">
-        <div class="mk-h head">
-          <Status />
-          <span class="mk-kic" data-tone="machine"><Icon name="phone" size={11} /></span>
-          <span class="title">Run on Android</span>
-          <span class="mk-spacer"></span>
+        <MockStepRow title="Run on Android" kind="Device" tone="machine" icon="phone" meta="Pixel 8">
           <span class="mk-pill wait w"><Icon name="pause" size={11} /> Needs approval</span>
           <span class="mk-pill run r"><i class="mk-pspin"></i> Running</span>
           <span class="mk-badge ok d">1 screenshot</span>
-        </div>
+        </MockStepRow>
         <p class="intro faint">This step will:</p>
         <ol class="acts">
           {
@@ -93,15 +90,15 @@ const actions = [
     font-weight: var(--weight-strong);
   }
 
-  .head .w,
-  .head .r,
-  .head .d {
+  :global(.head) .w,
+  :global(.head) .r,
+  :global(.head) .d {
     display: none;
   }
 
-  [data-s='wait'] > .head .w,
-  [data-s='running'] > .head .r,
-  [data-s='done'] > .head .d {
+  [data-s='wait'] > :global(.head) .w,
+  [data-s='running'] > :global(.head) .r,
+  [data-s='done'] > :global(.head) .d {
     display: inline-flex;
   }
 
